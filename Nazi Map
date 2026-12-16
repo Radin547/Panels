@@ -1,8 +1,3 @@
--- =========================================================
--- F3X Advanced Map Exporter & Importer (Async Faces Version) - Optimized
--- Fixed & Compatible with all Exporters (Seat / VehicleSeat / Spawn Support)
--- Unanchored Delay Fix & Cylinder Mesh/Size Fix Applied
--- =========================================================
 
 local LIGHT_ALL_PARTS = false
 local GLOBAL_LIGHT_RANGE = 20
