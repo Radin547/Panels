@@ -1,0 +1,4987 @@
+-- =========================================================
+-- F3X Advanced Map Exporter & Importer (Async Faces Version) - Optimized
+-- Fixed & Compatible with all Exporters (Seat / VehicleSeat / Spawn Support)
+-- Unanchored Delay Fix & Cylinder Mesh/Size Fix Applied
+-- =========================================================
+
+local LIGHT_ALL_PARTS = false
+local GLOBAL_LIGHT_RANGE = 20
+local GLOBAL_LIGHT_BRIGHTNESS = 0.011
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Player = Players.LocalPlayer
+
+local tool
+for _, v in ipairs(Player:GetDescendants()) do if v.Name == "SyncAPI" then tool = v.Parent break end end
+if not tool then for _, v in ipairs(ReplicatedStorage:GetDescendants()) do if v.Name == "SyncAPI" then tool = v.Parent break end end end
+if not tool or not tool:FindFirstChild("SyncAPI") then warn("خطا: ابزار F3X پیدا نشد!") return end
+
+local remote = tool.SyncAPI.ServerEndpoint
+local ActiveSyncs = 0
+
+local CHUNK_SIZE = 250 -- تعداد پارت‌ها در هر بسته ارسالی به سرور
+
+local function FireMassiveSync(action, dataArray, extraArg)
+    if not dataArray or #dataArray == 0 then return end
+    
+    -- تقسیم کردن آرایه بزرگ به بسته‌های کوچکتر
+    for i = 1, #dataArray, CHUNK_SIZE do
+        local chunk = {}
+        for j = i, math.min(i + CHUNK_SIZE - 1, #dataArray) do
+            table.insert(chunk, dataArray[j])
+        end
+        
+        ActiveSyncs = ActiveSyncs + 1
+        task.spawn(function()
+            pcall(function()
+                if extraArg ~= nil then 
+                    remote:InvokeServer(action, chunk, extraArg)
+                else 
+                    remote:InvokeServer(action, chunk) 
+                end
+            end)
+            ActiveSyncs = ActiveSyncs - 1
+        end)
+        
+        task.wait() -- یک مکث بسیار کوتاه تا صف شبکه روبلاکس قفل نشود
+    end
+end
+
+local function safeNum(val, default) return tonumber(val) or default or 0 end
+
+local function SetFreeze(state)
+    local char = Player.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        char.HumanoidRootPart.Anchored = state
+    end
+end
+
+---------------------------------------------------------
+-- [کدهای خام خود را در کادر زیر کپی کن] ------------------
+---------------------------------------------------------
+local RawData = [[
+Part 1:
+Position: (0.000, 5.000, 0.000)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 10.000, 11.000)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+MeshType: FileMesh
+MeshScale: 1.000, 1.000, 1.000
+
+Part 2:
+Position: (-251.063, 200.400, 391.613)
+Rotation: (0.000, 30.268, 0.000)
+Size: (9.000, 12.000, 0.600)
+Shape: Normal
+ClassName: Part
+Color: 0.894, 0.890, 0.875
+Material: Plastic
+Transparency: 0.000
+Light: True
+LightRange: 16.00
+LightBrightness: 0.50
+Decal.Front = 184773920
+
+Part 3:
+Position: (-246.744, 198.900, 389.093)
+Rotation: (0.000, 30.268, 0.000)
+Size: (1.000, 15.000, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 4:
+Position: (-251.063, 193.900, 391.613)
+Rotation: (0.000, 30.268, 0.000)
+Size: (9.000, 1.000, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 5:
+Position: (-255.381, 198.900, 394.133)
+Rotation: (0.000, 30.268, 0.000)
+Size: (1.000, 15.000, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 6:
+Position: (-251.063, 206.900, 391.613)
+Rotation: (0.000, 30.268, 0.000)
+Size: (11.000, 1.000, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 7:
+Position: (-330.412, 206.900, 370.683)
+Rotation: (0.000, -60.003, 0.000)
+Size: (11.000, 1.000, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 8:
+Position: (-332.912, 198.900, 366.353)
+Rotation: (0.000, -60.003, 0.000)
+Size: (1.000, 15.000, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 9:
+Position: (-327.913, 198.900, 375.013)
+Rotation: (0.000, -60.003, 0.000)
+Size: (1.000, 15.000, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 10:
+Position: (-330.412, 193.900, 370.683)
+Rotation: (0.000, -60.003, 0.000)
+Size: (9.000, 1.000, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 11:
+Position: (-330.412, 200.400, 370.683)
+Rotation: (0.000, -60.003, 0.000)
+Size: (9.000, 12.000, 0.600)
+Shape: Normal
+ClassName: Part
+Color: 0.894, 0.890, 0.875
+Material: Plastic
+Transparency: 0.000
+Light: True
+LightRange: 16.00
+LightBrightness: 0.50
+Decal.Front = 143630310
+
+Part 12:
+Position: (-339.435, 198.299, 340.425)
+Rotation: (0.000, 180.000, 90.000)
+Size: (4.800, 1.500, 1.500)
+Shape: Cylinder
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 13:
+Position: (-339.435, 202.762, 340.425)
+Rotation: (0.000, 180.000, 90.000)
+Size: (4.127, 1.500, 1.500)
+Shape: Normal
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+CanCollide: False
+
+Part 14:
+Position: (-338.689, 194.400, 343.405)
+Rotation: (0.000, 180.000, 180.000)
+Size: (1.500, 1.500, 1.500)
+Shape: Cylinder
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 15:
+Position: (-339.434, 194.400, 343.405)
+Rotation: (0.000, 180.000, 90.000)
+Size: (1.500, 1.500, 1.500)
+Shape: Ball
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 16:
+Position: (-339.434, 196.799, 343.405)
+Rotation: (0.000, 180.000, 90.000)
+Size: (4.800, 1.500, 1.500)
+Shape: Cylinder
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 17:
+Position: (-339.435, 195.899, 340.425)
+Rotation: (0.000, 180.000, 90.000)
+Size: (1.500, 1.500, 1.500)
+Shape: Ball
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 18:
+Position: (-338.689, 195.899, 340.425)
+Rotation: (0.000, 180.000, 180.000)
+Size: (1.500, 1.500, 1.500)
+Shape: Cylinder
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 19:
+Position: (-339.434, 201.262, 343.405)
+Rotation: (0.000, 180.000, 90.000)
+Size: (4.127, 1.500, 1.500)
+Shape: Normal
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+CanCollide: False
+
+Part 20:
+Position: (-334.964, 191.701, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (0.600, 3.300, 3.600)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 21:
+Position: (-334.964, 195.599, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (0.600, 3.300, 3.600)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 22:
+Position: (-333.324, 195.599, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (0.600, 3.600, 3.600)
+Shape: Cylinder
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 23:
+Position: (-333.324, 193.650, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (3.300, 3.000, 3.000)
+Shape: Cylinder
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 24:
+Position: (-333.324, 196.349, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (2.100, 1.200, 1.200)
+Shape: Cylinder
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 25:
+Position: (-336.603, 196.349, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (2.100, 1.200, 1.200)
+Shape: Cylinder
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 26:
+Position: (-333.324, 195.899, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (3.000, 3.000, 3.000)
+Shape: Ball
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 27:
+Position: (-333.324, 191.700, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (0.600, 3.600, 3.600)
+Shape: Cylinder
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 28:
+Position: (-335.113, 200.549, 339.681)
+Rotation: (0.000, 180.000, 90.000)
+Size: (0.300, 4.800, 4.800)
+Shape: Normal
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+CanCollide: False
+
+Part 29:
+Position: (-335.113, 200.548, 339.681)
+Rotation: (0.000, 90.000, 0.000)
+Size: (4.500, 4.500, 4.500)
+Shape: Ball
+ClassName: Part
+Color: 0.894, 0.890, 0.875
+Material: Marble
+Transparency: 0.500
+
+Part 30:
+Position: (-337.347, 196.448, 333.421)
+Rotation: (-25.510, -33.691, 16.185)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 31:
+Position: (-337.347, 193.851, 334.911)
+Rotation: (25.510, -146.309, 16.185)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 32:
+Position: (-337.347, 195.150, 335.657)
+Rotation: (59.835, -89.991, 90.009)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 33:
+Position: (-337.347, 195.899, 335.458)
+Rotation: (48.407, -49.107, -40.975)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 34:
+Position: (-337.347, 193.851, 333.421)
+Rotation: (-25.510, -146.309, -16.185)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 35:
+Position: (-337.347, 193.650, 334.166)
+Rotation: (0.000, -149.998, 0.000)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 36:
+Position: (-337.347, 194.400, 335.458)
+Rotation: (48.407, -130.893, 40.975)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 37:
+Position: (-337.347, 195.150, 332.677)
+Rotation: (-59.835, -89.991, 89.991)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 38:
+Position: (-337.347, 196.448, 334.911)
+Rotation: (25.510, -33.691, -16.185)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 39:
+Position: (-337.347, 196.649, 334.166)
+Rotation: (0.000, -30.002, 0.000)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 40:
+Position: (-337.347, 195.899, 332.877)
+Rotation: (-48.407, -49.107, 40.975)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 41:
+Position: (-337.347, 194.400, 332.877)
+Rotation: (-48.407, -130.893, -40.975)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 42:
+Position: (-333.175, 193.851, 334.911)
+Rotation: (25.510, -146.309, 16.185)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 43:
+Position: (-333.175, 194.400, 332.877)
+Rotation: (-48.407, -130.893, -40.975)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 44:
+Position: (-333.175, 196.448, 333.421)
+Rotation: (-25.510, -33.691, 16.185)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 45:
+Position: (-333.175, 193.851, 333.421)
+Rotation: (-25.510, -146.309, -16.185)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 46:
+Position: (-333.175, 195.150, 332.677)
+Rotation: (-59.835, -89.991, 89.991)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 47:
+Position: (-333.175, 195.899, 335.457)
+Rotation: (48.407, -49.107, -40.975)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 48:
+Position: (-333.175, 196.649, 334.166)
+Rotation: (0.000, -30.002, 0.000)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 49:
+Position: (-333.175, 195.899, 332.877)
+Rotation: (-48.407, -49.107, 40.975)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 50:
+Position: (-333.175, 194.400, 335.457)
+Rotation: (48.407, -130.893, 40.975)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 51:
+Position: (-333.175, 196.448, 334.911)
+Rotation: (25.510, -33.691, -16.185)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 52:
+Position: (-333.175, 195.150, 335.657)
+Rotation: (59.835, -89.991, 90.009)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 53:
+Position: (-333.175, 193.650, 334.166)
+Rotation: (0.000, -149.998, 0.000)
+Size: (1.500, 3.300, 0.300)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 54:
+Position: (-335.262, 195.150, 334.166)
+Rotation: (-90.000, 0.000, 0.000)
+Size: (5.700, 1.500, 1.500)
+Shape: Cylinder
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 55:
+Position: (-335.262, 195.150, 334.166)
+Rotation: (-90.000, 0.000, 0.000)
+Size: (6.300, 0.900, 0.900)
+Shape: Cylinder
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 56:
+Position: (-336.603, 193.650, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (3.300, 3.000, 3.000)
+Shape: Cylinder
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 57:
+Position: (-336.603, 191.700, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (0.600, 3.600, 3.600)
+Shape: Cylinder
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 58:
+Position: (-336.603, 195.899, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (3.000, 3.000, 3.000)
+Shape: Ball
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 59:
+Position: (-336.603, 195.599, 346.832)
+Rotation: (0.000, 180.000, 90.000)
+Size: (0.600, 3.600, 3.600)
+Shape: Cylinder
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 60:
+Position: (-335.113, 195.150, 334.166)
+Rotation: (-90.000, 0.000, 0.000)
+Size: (3.400, 6.300, 6.300)
+Shape: Cylinder
+ClassName: Part
+Color: 0.106, 0.165, 0.208
+Material: Neon
+Transparency: 0.000
+
+Part 61:
+Position: (-333.324, 197.099, 344.598)
+Rotation: (0.000, -90.000, 90.000)
+Size: (1.500, 1.500, 1.500)
+Shape: Ball
+ClassName: Part
+Color: 0.706, 0.824, 0.890
+Material: Plastic
+Transparency: 0.300
+MeshType: FileMesh
+MeshId: 3270017
+MeshScale: 4.575, 4.575, 4.575
+
+Part 62:
+Position: (-330.501, 195.543, 341.171)
+Rotation: (-51.155, 89.995, 0.003)
+Size: (6.200, 3.800, 0.600)
+Shape: Normal
+ClassName: Part
+Color: 0.894, 0.890, 0.875
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+Light: True
+LightRange: 16.00
+LightBrightness: 0.50
+
+Part 63:
+Position: (-335.113, 197.249, 340.475)
+Rotation: (0.000, 180.000, 90.000)
+Size: (0.900, 6.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 64:
+Position: (-330.642, 192.900, 341.171)
+Rotation: (0.000, 180.000, 90.000)
+Size: (2.600, 3.000, 6.000)
+Shape: Normal
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 65:
+Position: (-335.113, 195.150, 334.166)
+Rotation: (-90.000, 0.000, 0.000)
+Size: (6.000, 7.500, 7.500)
+Shape: Normal
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+CanCollide: False
+
+Part 66:
+Position: (-335.113, 197.999, 336.253)
+Rotation: (0.000, 180.000, 0.000)
+Size: (6.000, 0.600, 1.500)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 67:
+Position: (-330.344, 192.150, 341.171)
+Rotation: (0.000, 90.000, 0.000)
+Size: (6.600, 1.500, 3.000)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 68:
+Position: (-335.113, 191.851, 335.210)
+Rotation: (0.000, 0.000, 0.000)
+Size: (6.600, 0.900, 1.800)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 69:
+Position: (-335.113, 192.150, 335.806)
+Rotation: (0.000, 0.000, 0.000)
+Size: (6.600, 1.500, 1.800)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 70:
+Position: (-330.642, 195.400, 341.171)
+Rotation: (0.000, -90.000, 0.000)
+Size: (6.000, 2.400, 3.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 71:
+Position: (-335.113, 198.149, 336.701)
+Rotation: (0.000, 180.000, 0.000)
+Size: (5.400, 0.900, 2.400)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 72:
+Position: (-335.113, 197.249, 344.916)
+Rotation: (0.000, 180.000, 0.000)
+Size: (6.000, 0.900, 0.900)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 73:
+Position: (-336.603, 197.099, 344.598)
+Rotation: (0.000, -90.000, 90.000)
+Size: (1.500, 1.500, 1.500)
+Shape: Ball
+ClassName: Part
+Color: 0.706, 0.824, 0.890
+Material: Plastic
+Transparency: 0.300
+MeshType: FileMesh
+MeshId: 3270017
+MeshScale: 4.575, 4.575, 4.575
+
+Part 74:
+Position: (-336.603, 196.949, 342.511)
+Rotation: (0.000, 180.000, 90.000)
+Size: (2.100, 1.200, 1.500)
+Shape: Cylinder
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 75:
+Position: (-335.113, 192.450, 335.508)
+Rotation: (90.000, 180.000, 0.000)
+Size: (6.000, 3.000, 1.500)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 76:
+Position: (-335.113, 197.099, 339.681)
+Rotation: (0.000, 180.000, 90.000)
+Size: (3.600, 3.000, 3.000)
+Shape: Normal
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+CanCollide: False
+
+Part 77:
+Position: (-333.323, 196.949, 342.511)
+Rotation: (0.000, 180.000, 90.000)
+Size: (2.100, 1.200, 1.500)
+Shape: Cylinder
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 78:
+Position: (-335.113, 197.849, 339.681)
+Rotation: (0.000, 180.000, 90.000)
+Size: (0.300, 3.600, 3.600)
+Shape: Cylinder
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 79:
+Position: (-335.113, 192.150, 341.171)
+Rotation: (0.000, 90.000, 0.000)
+Size: (9.000, 1.500, 6.600)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 80:
+Position: (-335.113, 194.850, 341.171)
+Rotation: (0.000, 180.000, 90.000)
+Size: (3.900, 6.000, 8.400)
+Shape: Normal
+ClassName: Part
+Color: 0.988, 0.918, 0.553
+Material: Metal
+Transparency: 0.000
+
+Part 81:
+Position: (-330.572, 195.535, 341.171)
+Rotation: (0.000, 0.000, -38.843)
+Size: (3.300, 0.300, 5.400)
+Shape: Normal
+ClassName: Part
+Color: 0.992, 0.953, 0.729
+Material: Metal
+Transparency: 0.000
+
+Part 82:
+Position: (-280.000, 194.900, 401.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (21.600, 1.000, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.945, 0.953, 0.953
+Material: Plastic
+Transparency: 0.000
+
+Part 83:
+Position: (-291.300, 200.000, 401.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (1.000, 17.200, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.945, 0.953, 0.953
+Material: Plastic
+Transparency: 0.000
+
+Part 84:
+Position: (-280.000, 201.500, 401.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (21.600, 12.200, 0.600)
+Shape: Normal
+ClassName: Part
+Color: 0.286, 0.322, 0.380
+Material: Plastic
+Transparency: 0.000
+Light: True
+LightRange: 16.00
+LightBrightness: 0.50
+Decal.Front = 1008744
+
+Part 85:
+Position: (-268.700, 200.000, 401.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (1.000, 17.200, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.945, 0.953, 0.953
+Material: Plastic
+Transparency: 0.000
+
+Part 86:
+Position: (-280.000, 208.100, 401.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (21.600, 1.000, 1.000)
+Shape: Normal
+ClassName: Part
+Color: 0.945, 0.953, 0.953
+Material: Plastic
+Transparency: 0.000
+
+Part 87:
+Position: (-94.500, 44.200, 83.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (17.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 88:
+Position: (-119.500, 27.500, -56.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (11.000, 11.000, 27.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 89:
+Position: (61.500, 27.500, 104.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (16.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 90:
+Position: (69.500, 27.500, -107.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (20.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 91:
+Position: (92.000, 44.200, -28.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (38.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 92:
+Position: (109.500, 16.500, 63.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (17.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 93:
+Position: (46.500, 44.200, -104.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (15.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 94:
+Position: (17.500, 16.500, -133.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 95:
+Position: (31.500, 44.200, -107.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (21.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 96:
+Position: (-73.500, 27.500, 110.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (15.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 97:
+Position: (-87.500, 16.500, -101.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 98:
+Position: (74.500, 27.500, 94.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 99:
+Position: (14.000, 44.200, -110.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (27.000, 0.400, 20.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 100:
+Position: (8.000, 38.500, 57.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (135.000, 11.000, 18.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 101:
+Position: (-36.500, 27.500, -118.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 102:
+Position: (-6.500, 27.500, -126.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 103:
+Position: (51.000, 44.200, 90.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (30.000, 0.400, 14.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 104:
+Position: (104.500, 16.500, 78.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 105:
+Position: (54.500, 38.500, 103.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 106:
+Position: (-88.500, 27.500, 105.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 107:
+Position: (-102.500, 16.500, 100.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 108:
+Position: (85.500, 44.200, 53.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (25.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 109:
+Position: (6.500, 38.500, -69.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (118.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 110:
+Position: (99.000, 27.500, -74.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (12.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 111:
+Position: (-58.500, 27.500, 116.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (16.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 112:
+Position: (89.500, 38.500, 72.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 113:
+Position: (-83.500, 38.500, -27.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (105.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 114:
+Position: (100.500, 16.500, -86.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (13.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 115:
+Position: (-17.000, 44.200, -106.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (18.000, 0.400, 12.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 116:
+Position: (-109.000, 44.200, 44.000)
+Rotation: (0.000, 180.000, 0.000)
+Size: (46.000, 0.400, 14.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 117:
+Position: (94.000, 38.500, -32.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (40.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 118:
+Position: (91.500, 16.500, -101.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 119:
+Position: (-112.500, 44.200, -8.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (53.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 120:
+Position: (-144.500, 27.500, 31.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 121:
+Position: (-70.000, 38.500, -66.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (11.000, 11.000, 78.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 122:
+Position: (109.500, 16.500, -71.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 123:
+Position: (-147.500, 16.500, -24.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 124:
+Position: (-100.500, 27.500, -77.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (23.000, 11.000, 13.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 125:
+Position: (108.000, 27.500, 45.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (16.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 126:
+Position: (95.000, 44.200, 1.000)
+Rotation: (0.000, 0.000, 0.000)
+Size: (44.000, 0.400, 14.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 127:
+Position: (-53.500, 38.500, 101.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (32.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 128:
+Position: (-90.500, 38.500, 2.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (119.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 129:
+Position: (89.000, 44.200, 38.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (32.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 130:
+Position: (32.500, 16.500, -129.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 131:
+Position: (-122.500, 16.500, -67.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 132:
+Position: (-51.500, 27.500, -113.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 133:
+Position: (-83.500, 38.500, -88.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 134:
+Position: (13.500, 16.500, 130.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 135:
+Position: (-66.500, 27.500, -107.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (13.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 136:
+Position: (-34.500, 44.200, 98.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (46.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 137:
+Position: (127.500, 16.500, -11.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 138:
+Position: (24.500, 38.500, 54.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (129.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 139:
+Position: (-27.500, 16.500, -127.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 140:
+Position: (-3.500, 44.200, -108.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (23.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 141:
+Position: (-125.500, 16.500, 78.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 142:
+Position: (66.500, 16.500, -121.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 143:
+Position: (-57.500, 16.500, -117.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 144:
+Position: (-140.500, 27.500, 46.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 145:
+Position: (-64.500, 44.200, 90.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (31.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 146:
+Position: (101.500, 27.500, 60.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (17.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 147:
+Position: (-133.500, 16.500, -56.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 148:
+Position: (86.000, 44.200, -59.000)
+Rotation: (0.000, 180.000, 0.000)
+Size: (26.000, 0.400, 16.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 149:
+Position: (121.000, 16.500, 33.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (14.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 150:
+Position: (-134.500, 27.500, 61.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 151:
+Position: (-83.500, 38.500, 47.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (105.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 152:
+Position: (96.000, 38.500, -17.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (44.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 153:
+Position: (-76.000, 38.500, -55.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 90.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 154:
+Position: (36.000, 44.200, 93.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (36.000, 0.400, 16.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 155:
+Position: (115.500, 27.500, -29.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 156:
+Position: (-16.500, 16.500, 133.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 157:
+Position: (-94.000, 44.200, 72.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (16.000, 0.400, 5.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 158:
+Position: (82.500, 27.500, -104.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 159:
+Position: (115.500, 27.500, 30.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (15.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 160:
+Position: (-77.500, 38.500, 70.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (8.000, 11.000, 93.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 161:
+Position: (24.000, 27.500, -127.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (12.000, 11.000, 16.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 162:
+Position: (-114.000, 44.200, 13.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (56.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 163:
+Position: (-73.500, 38.500, 79.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (11.000, 11.000, 85.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 164:
+Position: (39.500, 27.500, -121.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (13.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 165:
+Position: (46.500, 27.500, 112.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 166:
+Position: (-8.500, 38.500, 58.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (137.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 167:
+Position: (31.500, 27.500, 117.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 168:
+Position: (92.000, 38.500, -47.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (36.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 169:
+Position: (-48.500, 44.200, -101.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (9.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 170:
+Position: (124.500, 27.500, 0.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 171:
+Position: (-11.500, 44.200, 99.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (48.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 172:
+Position: (-81.500, 27.500, -99.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 173:
+Position: (-68.500, 38.500, -92.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (19.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 174:
+Position: (106.500, 27.500, -59.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 175:
+Position: (-107.500, 44.200, 57.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (12.000, 0.400, 43.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 176:
+Position: (-13.500, 27.500, 130.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 177:
+Position: (16.500, 27.500, 122.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 178:
+Position: (54.500, 27.500, -114.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (18.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 179:
+Position: (-109.000, 44.200, -23.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (46.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 180:
+Position: (39.500, 38.500, 52.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (124.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 181:
+Position: (-126.500, 27.500, -43.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (21.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 182:
+Position: (-114.500, 16.500, 89.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 17.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 183:
+Position: (49.500, 16.500, -125.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (11.000, 11.000, 19.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 184:
+Position: (51.500, 38.500, -63.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (106.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 185:
+Position: (2.500, 16.500, -135.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 186:
+Position: (71.500, 16.500, 105.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 187:
+Position: (-98.500, 38.500, 90.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 188:
+Position: (111.500, 27.500, -44.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 189:
+Position: (-68.500, 38.500, 97.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (25.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 190:
+Position: (-149.500, 27.500, 16.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 191:
+Position: (-8.500, 38.500, -67.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (114.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 192:
+Position: (79.500, 38.500, -92.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 193:
+Position: (88.000, 38.500, -62.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (28.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 194:
+Position: (96.500, 27.500, 75.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 195:
+Position: (93.500, 44.200, 23.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (41.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 196:
+Position: (-115.000, 27.500, -66.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (16.000, 11.000, 9.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 197:
+Position: (-83.500, 38.500, 94.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (19.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 198:
+Position: (-159.500, 16.500, 5.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 199:
+Position: (8.500, 27.500, -129.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 200:
+Position: (-76.500, 16.500, 116.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (13.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 201:
+Position: (90.000, 44.200, -43.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (34.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 202:
+Position: (-103.000, 44.200, 66.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (7.000, 0.400, 34.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 203:
+Position: (-28.500, 27.500, 128.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 204:
+Position: (130.500, 16.500, 3.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 205:
+Position: (-138.000, 16.500, -40.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (16.000, 11.000, 17.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 206:
+Position: (-111.500, 16.500, -78.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 17.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 207:
+Position: (43.500, 16.500, 121.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 208:
+Position: (-154.500, 16.500, -9.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 209:
+Position: (96.000, 44.200, 12.000)
+Rotation: (0.000, 180.000, 0.000)
+Size: (46.000, 0.400, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 210:
+Position: (126.500, 16.500, 18.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 211:
+Position: (124.500, 16.500, -26.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 212:
+Position: (93.500, 44.200, -13.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (41.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 213:
+Position: (-72.500, 16.500, -110.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (12.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 214:
+Position: (-38.500, 38.500, -99.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (32.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 215:
+Position: (-79.500, 44.200, 88.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (26.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 216:
+Position: (93.500, 16.500, 87.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 217:
+Position: (-101.500, 44.200, -61.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (9.000, 0.400, 7.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 218:
+Position: (-88.500, 38.500, 17.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (115.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 219:
+Position: (84.000, 38.500, -77.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (20.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 220:
+Position: (-12.500, 16.500, -131.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 221:
+Position: (-32.000, 44.200, -104.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (14.000, 0.400, 18.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 222:
+Position: (100.500, 38.500, 27.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (33.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 223:
+Position: (-23.500, 38.500, -64.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (109.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 224:
+Position: (-95.500, 27.500, -90.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (13.000, 11.000, 13.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 225:
+Position: (60.000, 38.500, 44.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (108.000, 11.000, 26.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 226:
+Position: (-105.500, 44.200, -38.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (39.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 227:
+Position: (78.500, 38.500, 40.000)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 100.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 228:
+Position: (-23.000, 44.200, 100.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (50.000, 0.400, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 229:
+Position: (21.500, 38.500, -70.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (120.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 230:
+Position: (-21.500, 27.500, -122.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 231:
+Position: (82.500, 16.500, 97.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 232:
+Position: (58.500, 16.500, 116.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 233:
+Position: (-46.500, 16.500, 126.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 234:
+Position: (102.500, 38.500, -2.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (37.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 235:
+Position: (-141.500, 27.500, -13.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (19.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 236:
+Position: (119.500, 27.500, -14.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 237:
+Position: (-86.000, 38.500, 32.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (110.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 238:
+Position: (-43.500, 27.500, 122.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (14.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 239:
+Position: (90.000, 27.500, -89.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (12.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 240:
+Position: (-67.000, 38.500, -77.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (11.000, 11.000, 72.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 241:
+Position: (-149.500, 16.500, 35.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 242:
+Position: (20.500, 44.200, 95.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (41.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 243:
+Position: (-91.500, 16.500, 111.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 244:
+Position: (75.000, 44.200, 80.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (10.000, 0.400, 11.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 245:
+Position: (103.500, 38.500, 12.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (39.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 246:
+Position: (-31.500, 16.500, 130.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 247:
+Position: (-112.500, 27.500, 83.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 248:
+Position: (-87.000, 38.500, -12.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (112.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 249:
+Position: (82.000, 44.200, 68.000)
+Rotation: (0.000, 0.000, 0.000)
+Size: (18.000, 0.400, 14.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 250:
+Position: (-1.500, 16.500, 134.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 251:
+Position: (28.500, 16.500, 125.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 252:
+Position: (-106.500, 44.200, 75.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (11.000, 0.400, 9.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 253:
+Position: (96.500, 38.500, 42.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (25.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 254:
+Position: (85.500, 27.500, 84.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 255:
+Position: (-80.000, 38.500, -42.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (98.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 256:
+Position: (64.000, 44.200, 84.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (19.000, 0.400, 12.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 257:
+Position: (-61.500, 16.500, 123.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (12.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 258:
+Position: (1.000, 44.200, -93.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (8.000, 0.400, 144.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 259:
+Position: (-135.500, 27.500, -28.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (17.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 260:
+Position: (-38.500, 38.500, 105.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (40.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 261:
+Position: (4.500, 44.200, 98.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (46.000, 0.400, 17.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 262:
+Position: (-121.500, 27.500, 71.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (14.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 263:
+Position: (77.000, 44.200, -89.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (8.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 264:
+Position: (-148.500, 27.500, 1.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (17.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 265:
+Position: (-153.500, 16.500, 20.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 266:
+Position: (1.500, 27.500, 127.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 267:
+Position: (62.000, 44.200, -100.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (7.000, 0.400, 16.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 268:
+Position: (-135.000, 16.500, 65.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (16.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 269:
+Position: (93.000, 38.500, 57.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (18.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 270:
+Position: (81.500, 16.500, -114.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 271:
+Position: (-144.500, 16.500, 50.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 272:
+Position: (-98.000, 27.500, 94.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 18.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 273:
+Position: (82.000, 44.200, -74.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (18.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 274:
+Position: (121.500, 27.500, 15.500)
+Rotation: (0.000, 0.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 275:
+Position: (-82.000, 38.500, 60.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (11.000, 11.000, 102.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 276:
+Position: (-92.000, 44.200, -67.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (20.000, 0.400, 12.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 277:
+Position: (-100.500, 16.500, -91.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 278:
+Position: (-42.500, 16.500, -123.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 279:
+Position: (-101.500, 44.200, -51.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (11.000, 0.400, 31.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 280:
+Position: (116.500, 16.500, -56.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 281:
+Position: (36.500, 38.500, -66.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (112.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 282:
+Position: (-116.000, 44.200, 2.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (60.000, 0.400, 7.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 283:
+Position: (-23.500, 38.500, 59.500)
+Rotation: (0.000, -90.000, 0.000)
+Size: (139.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 284:
+Position: (-111.500, 44.200, 29.000)
+Rotation: (0.000, 180.000, 0.000)
+Size: (51.000, 0.400, 16.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 285:
+Position: (120.500, 16.500, -41.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (11.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 286:
+Position: (116.500, 16.500, 48.500)
+Rotation: (0.000, 180.000, 0.000)
+Size: (15.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+CanCollide: False
+Stud.Top: True
+
+Part 287:
+Position: (-49.500, 44.200, 94.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (38.000, 0.400, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 288:
+Position: (-53.500, 38.500, -96.500)
+Rotation: (0.000, 90.000, 0.000)
+Size: (27.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 289:
+Position: (66.500, 38.500, -59.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (98.000, 11.000, 15.000)
+Shape: Normal
+ClassName: Part
+Color: 0.412, 0.251, 0.157
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 290:
+Position: (-241.266, 176.100, 330.621)
+Rotation: (0.000, 105.003, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 291:
+Position: (-308.355, 176.100, 312.645)
+Rotation: (0.000, -135.002, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 292:
+Position: (-318.734, 176.100, 330.621)
+Rotation: (0.000, -105.003, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 293:
+Position: (-308.355, 176.100, 369.355)
+Rotation: (0.000, -44.998, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 294:
+Position: (-290.379, 176.100, 379.734)
+Rotation: (0.000, -14.999, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 295:
+Position: (-318.734, 176.100, 351.379)
+Rotation: (0.000, -74.997, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 296:
+Position: (-251.645, 176.100, 312.645)
+Rotation: (0.000, 135.002, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 297:
+Position: (-269.621, 176.100, 302.266)
+Rotation: (0.000, 165.001, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 298:
+Position: (-290.379, 176.100, 302.266)
+Rotation: (0.000, -165.001, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 299:
+Position: (-241.266, 176.100, 351.379)
+Rotation: (0.000, 74.997, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 300:
+Position: (-251.645, 176.100, 369.355)
+Rotation: (0.000, 44.998, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 301:
+Position: (-269.621, 176.100, 379.734)
+Rotation: (0.000, 14.999, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 302:
+Position: (-300.000, 169.500, 375.641)
+Rotation: (0.000, 149.998, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 303:
+Position: (-260.000, 169.500, 375.641)
+Rotation: (0.000, -149.998, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 304:
+Position: (-300.000, 169.500, 306.359)
+Rotation: (0.000, 30.002, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 305:
+Position: (-320.000, 169.500, 341.000)
+Rotation: (0.000, 90.000, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 306:
+Position: (-314.641, 169.500, 321.000)
+Rotation: (0.000, 60.003, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 307:
+Position: (-240.000, 169.500, 341.000)
+Rotation: (0.000, -90.000, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 308:
+Position: (-245.359, 169.500, 321.000)
+Rotation: (0.000, -60.003, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 309:
+Position: (-245.359, 169.500, 361.000)
+Rotation: (0.000, -119.997, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 310:
+Position: (-280.000, 169.500, 381.000)
+Rotation: (0.000, 180.000, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 311:
+Position: (-314.641, 169.500, 361.000)
+Rotation: (0.000, 119.997, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 312:
+Position: (-280.000, 169.500, 301.000)
+Rotation: (0.000, 0.000, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 313:
+Position: (-260.000, 169.500, 306.359)
+Rotation: (0.000, -30.002, 180.000)
+Size: (11.000, 12.000, 44.000)
+Shape: Wedge
+ClassName: WedgePart
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 314:
+Position: (-300.000, 176.000, 375.641)
+Rotation: (0.000, -30.002, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 315:
+Position: (-320.000, 176.000, 341.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 316:
+Position: (-280.000, 176.000, 381.000)
+Rotation: (0.000, 0.000, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 317:
+Position: (-260.000, 176.000, 306.359)
+Rotation: (0.000, 149.998, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 318:
+Position: (-280.000, 176.000, 301.000)
+Rotation: (0.000, 180.000, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 319:
+Position: (-240.000, 176.000, 341.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 320:
+Position: (-245.359, 176.000, 321.000)
+Rotation: (0.000, 119.997, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 321:
+Position: (-300.000, 176.000, 306.359)
+Rotation: (0.000, -149.998, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 322:
+Position: (-245.359, 176.000, 361.000)
+Rotation: (0.000, 60.003, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 323:
+Position: (-314.641, 176.000, 321.000)
+Rotation: (0.000, -119.997, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 324:
+Position: (-260.000, 176.000, 375.641)
+Rotation: (0.000, 30.002, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 325:
+Position: (-314.641, 176.000, 361.000)
+Rotation: (0.000, -60.003, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 326:
+Position: (-251.645, 191.000, 369.355)
+Rotation: (0.000, 44.998, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 327:
+Position: (-308.355, 191.000, 369.355)
+Rotation: (0.000, -44.998, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 328:
+Position: (-241.266, 191.000, 351.379)
+Rotation: (0.000, 74.997, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 329:
+Position: (-241.266, 191.000, 330.621)
+Rotation: (0.000, 105.003, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 330:
+Position: (-290.379, 191.000, 302.266)
+Rotation: (0.000, -165.001, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 331:
+Position: (-269.621, 191.000, 379.734)
+Rotation: (0.000, 14.999, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 332:
+Position: (-251.645, 191.000, 312.645)
+Rotation: (0.000, 135.002, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 333:
+Position: (-269.621, 191.000, 302.266)
+Rotation: (0.000, 165.001, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 334:
+Position: (-290.379, 191.000, 379.734)
+Rotation: (0.000, -14.999, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 335:
+Position: (-318.734, 191.000, 351.379)
+Rotation: (0.000, -74.997, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 336:
+Position: (-308.355, 191.000, 312.645)
+Rotation: (0.000, -135.002, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 337:
+Position: (-318.734, 191.000, 330.621)
+Rotation: (0.000, -105.003, 0.000)
+Size: (11.000, 1.000, 45.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 338:
+Position: (-269.596, 180.000, 350.368)
+Rotation: (0.000, 48.002, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 339:
+Position: (-271.771, 179.000, 352.326)
+Rotation: (0.000, 36.002, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 340:
+Position: (-274.306, 178.000, 353.790)
+Rotation: (0.000, 23.999, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 341:
+Position: (-266.077, 183.000, 342.463)
+Rotation: (0.000, 83.999, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 342:
+Position: (-277.089, 177.000, 354.694)
+Rotation: (0.000, 12.001, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 343:
+Position: (-266.685, 182.000, 345.326)
+Rotation: (0.000, 71.997, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 344:
+Position: (-267.876, 181.000, 348.000)
+Rotation: (0.000, 60.003, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 345:
+Position: (-266.685, 185.000, 336.674)
+Rotation: (0.000, 108.003, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 346:
+Position: (-277.089, 190.000, 327.306)
+Rotation: (0.000, 167.999, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 347:
+Position: (-267.876, 186.000, 334.000)
+Rotation: (0.000, 119.997, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 348:
+Position: (-286.500, 191.000, 327.000)
+Rotation: (0.000, 180.000, 0.000)
+Size: (17.000, 0.800, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 349:
+Position: (-269.596, 187.000, 331.632)
+Rotation: (0.000, 131.998, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 350:
+Position: (-266.077, 184.000, 339.537)
+Rotation: (0.000, 96.001, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 351:
+Position: (-271.771, 188.000, 329.674)
+Rotation: (0.000, 143.998, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 352:
+Position: (-274.306, 189.000, 328.210)
+Rotation: (0.000, 156.001, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 353:
+Position: (-273.500, 191.000, 355.000)
+Rotation: (0.000, 0.000, 0.000)
+Size: (17.000, 0.800, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 354:
+Position: (-293.315, 182.000, 336.674)
+Rotation: (0.000, -108.003, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 355:
+Position: (-282.911, 177.000, 327.306)
+Rotation: (0.000, -167.999, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 356:
+Position: (-285.694, 189.000, 353.790)
+Rotation: (0.000, -23.999, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 357:
+Position: (-292.124, 181.000, 334.000)
+Rotation: (0.000, -119.997, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 358:
+Position: (-293.923, 184.000, 342.463)
+Rotation: (0.000, -83.999, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 359:
+Position: (-290.404, 180.000, 331.632)
+Rotation: (0.000, -131.998, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 360:
+Position: (-293.315, 185.000, 345.326)
+Rotation: (0.000, -71.997, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 361:
+Position: (-288.229, 188.000, 352.326)
+Rotation: (0.000, -36.002, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 362:
+Position: (-293.923, 183.000, 339.537)
+Rotation: (0.000, -96.001, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 363:
+Position: (-290.404, 187.000, 350.368)
+Rotation: (0.000, -48.002, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 364:
+Position: (-292.124, 186.000, 348.000)
+Rotation: (0.000, -60.003, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 365:
+Position: (-288.229, 179.000, 329.674)
+Rotation: (0.000, -143.998, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 366:
+Position: (-282.911, 190.000, 354.694)
+Rotation: (0.000, -12.001, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 367:
+Position: (-285.694, 178.000, 328.210)
+Rotation: (0.000, -156.001, 0.000)
+Size: (4.000, 1.000, 8.000)
+Shape: Normal
+ClassName: Part
+Color: 0.016, 0.682, 0.922
+Material: Plastic
+Transparency: 0.000
+
+Part 368:
+Position: (-280.000, 190.900, 301.000)
+Rotation: (0.000, 180.000, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 369:
+Position: (-245.359, 190.900, 361.000)
+Rotation: (0.000, 60.003, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 370:
+Position: (-300.000, 190.900, 306.359)
+Rotation: (0.000, -149.998, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 371:
+Position: (-314.641, 190.900, 321.000)
+Rotation: (0.000, -119.997, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 372:
+Position: (-240.000, 190.900, 341.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 373:
+Position: (-245.359, 190.900, 321.000)
+Rotation: (0.000, 119.997, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 374:
+Position: (-280.000, 190.900, 381.000)
+Rotation: (0.000, 0.000, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 375:
+Position: (-260.000, 190.900, 306.359)
+Rotation: (0.000, 149.998, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 376:
+Position: (-260.000, 190.900, 375.641)
+Rotation: (0.000, 30.002, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 377:
+Position: (-300.000, 190.900, 375.641)
+Rotation: (0.000, -30.002, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 378:
+Position: (-314.641, 190.900, 361.000)
+Rotation: (0.000, -60.003, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 379:
+Position: (-320.000, 190.900, 341.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (22.000, 1.000, 44.000)
+Shape: Normal
+ClassName: Part
+Color: 0.384, 0.373, 0.380
+Material: Plastic
+Transparency: 0.000
+
+Part 380:
+Position: (-219.630, 183.500, 357.176)
+Rotation: (0.000, 74.997, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 381:
+Position: (-226.480, 183.500, 371.900)
+Rotation: (0.000, 60.003, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 382:
+Position: (-324.194, 183.500, 385.194)
+Rotation: (0.000, -44.998, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 383:
+Position: (-219.630, 183.500, 324.824)
+Rotation: (0.000, 105.003, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 384:
+Position: (-249.100, 183.500, 287.480)
+Rotation: (0.000, 149.998, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 385:
+Position: (-218.200, 183.500, 341.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 386:
+Position: (-296.176, 183.500, 401.370)
+Rotation: (0.000, -14.999, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 387:
+Position: (-263.824, 183.500, 401.370)
+Rotation: (0.000, 14.999, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 388:
+Position: (-280.000, 183.500, 279.200)
+Rotation: (0.000, 180.000, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 389:
+Position: (-235.806, 183.500, 385.194)
+Rotation: (0.000, 44.998, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 390:
+Position: (-249.100, 183.500, 394.520)
+Rotation: (0.000, 30.002, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 391:
+Position: (-340.370, 183.500, 324.824)
+Rotation: (0.000, -105.003, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 392:
+Position: (-235.806, 183.500, 296.806)
+Rotation: (0.000, 135.002, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 393:
+Position: (-324.194, 183.500, 296.806)
+Rotation: (0.000, -135.002, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 394:
+Position: (-296.176, 183.500, 280.630)
+Rotation: (0.000, -165.001, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 395:
+Position: (-333.520, 183.500, 310.100)
+Rotation: (0.000, -119.997, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 396:
+Position: (-310.900, 183.500, 394.520)
+Rotation: (0.000, -30.002, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 397:
+Position: (-340.370, 183.500, 357.176)
+Rotation: (0.000, -74.997, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 398:
+Position: (-263.824, 183.500, 280.630)
+Rotation: (0.000, 165.001, 0.000)
+Size: (11.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 399:
+Position: (-341.800, 183.500, 341.000)
+Rotation: (0.000, -90.000, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 400:
+Position: (-310.900, 183.500, 287.480)
+Rotation: (0.000, -149.998, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 401:
+Position: (-333.520, 183.500, 371.900)
+Rotation: (0.000, -60.003, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 402:
+Position: (-280.000, 183.500, 402.800)
+Rotation: (0.000, 0.000, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 403:
+Position: (-226.480, 183.500, 310.100)
+Rotation: (0.000, 119.997, 0.000)
+Size: (22.000, 15.000, 0.500)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 404:
+Position: (-280.000, 167.100, 341.000)
+Rotation: (0.000, -90.000, 90.000)
+Size: (17.200, 6.000, 6.000)
+Shape: Cylinder
+ClassName: Part
+Color: 0.455, 0.522, 0.616
+Material: Plastic
+Transparency: 0.000
+
+Part 405:
+Position: (-280.000, 172.000, 341.000)
+Rotation: (0.000, 0.000, -90.000)
+Size: (9.000, 38.000, 38.000)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.750
+
+Part 406:
+Position: (-280.000, 94.000, 341.000)
+Rotation: (0.000, 0.000, -90.000)
+Size: (163.000, 20.000, 20.000)
+Shape: Cylinder
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 0.000
+
+Part 407:
+Position: (-3.117, 11.799, -3.669)
+Rotation: (0.000, 0.000, 0.000)
+Size: (10.000, 1.000, 10.000)
+Shape: Normal
+ClassName: Part
+Color: 0.051, 0.412, 0.675
+Material: Foil
+Transparency: 0.000
+CanCollide: False
+
+Part 408:
+Position: (-239.785, 176.900, 330.742)
+Rotation: (0.000, 14.999, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 409:
+Position: (-239.078, 176.900, 352.483)
+Rotation: (0.000, -14.999, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 410:
+Position: (-250.302, 176.900, 369.991)
+Rotation: (0.000, -44.998, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 411:
+Position: (-251.009, 176.900, 312.716)
+Rotation: (0.000, -44.998, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 412:
+Position: (-289.999, 176.900, 301.751)
+Rotation: (0.000, -74.997, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 413:
+Position: (-268.776, 176.900, 301.044)
+Rotation: (0.000, -14.999, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 414:
+Position: (-290.965, 176.900, 379.991)
+Rotation: (0.000, 165.001, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 415:
+Position: (-322.147, 176.900, 351.776)
+Rotation: (0.000, 14.999, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 416:
+Position: (-269.483, 176.900, 382.181)
+Rotation: (0.000, 14.999, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 417:
+Position: (-321.888, 176.900, 329.258)
+Rotation: (0.000, -14.999, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 418:
+Position: (-310.406, 176.900, 370.698)
+Rotation: (0.000, 44.998, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 419:
+Position: (-308.991, 176.900, 311.301)
+Rotation: (0.000, -44.998, 0.000)
+Size: (6.000, 1.200, 6.000)
+Shape: Spawn
+ClassName: SpawnLocation
+SpawnPoint: True
+Color: 0.635, 0.631, 0.643
+Material: Plastic
+Transparency: 1.000
+CanCollide: False
+
+Part 420:
+Position: (-309.742, 201.400, 392.522)
+Rotation: (0.000, -30.448, 0.000)
+Size: (11.000, 12.000, 0.200)
+Shape: Normal
+ClassName: Part
+Color: 0.973, 0.973, 0.973
+Material: Plastic
+Transparency: 0.000
+
+Part 421:
+Position: (-310.046, 199.900, 393.039)
+Rotation: (0.000, -30.448, 0.000)
+Size: (13.000, 17.000, 1.200)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Brick
+Transparency: 0.000
+
+Part 422:
+Position: (-310.046, 191.900, 393.039)
+Rotation: (0.000, -30.448, 0.000)
+Size: (13.800, 1.000, 2.000)
+Shape: Normal
+ClassName: Part
+Color: 0.635, 0.631, 0.643
+Material: Brick
+Transparency: 0.000
+
+Part 423:
+Position: (-309.737, 201.400, 392.513)
+Rotation: (0.000, -30.448, 0.000)
+Size: (11.000, 12.000, 0.200)
+Shape: Normal
+ClassName: Part
+Color: 0.894, 0.890, 0.875
+Material: Slate
+Transparency: 1.000
+
+Part 424:
+Position: (-6.500, 44.200, -7.000)
+Rotation: (0.000, 90.000, 0.000)
+Size: (164.000, 0.400, 159.000)
+Shape: Normal
+ClassName: Part
+Color: 0.157, 0.494, 0.275
+Material: Plastic
+Transparency: 0.000
+Stud.Top: True
+
+Part 425:
+Position: (-113.732, 15.000, 101.615)
+Rotation: (0.000, 0.000, 0.000)
+Size: (2048.000, 1.000, 2048.000)
+Shape: Normal
+ClassName: Part
+Color: 0.129, 0.329, 0.725
+Material: Sand
+Transparency: 0.000
+CanCollide: False
+]]
+---------------------------------------------------------
+
+local function RemoveAllPlayers()
+    local playerParts = {}
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= Player and p.Character then
+            for _, child in ipairs(p.Character:GetDescendants()) do
+                if child:IsA("BasePart") then table.insert(playerParts, child) end
+            end
+        end
+    end
+    FireMassiveSync("SetLocked", playerParts, false)
+    FireMassiveSync("Remove", playerParts)
+end
+
+local function FastClearMap()
+    local mapParts = {}
+    for _, v in ipairs(workspace:GetDescendants()) do
+        if (v:IsA("BasePart") or v:IsA("UnionOperation")) and v.Name ~= "Terrain" then
+            if not (Player.Character and v:IsDescendantOf(Player.Character)) then
+                table.insert(mapParts, v)
+            end
+        end
+    end
+    FireMassiveSync("SetLocked", mapParts, false)
+    FireMassiveSync("Remove", mapParts)
+end
+
+local function BuildAndVerifyMap(data)
+    local partsToBuild = {}
+    
+    local cleanData = data:gsub("Part %d+:", "|||")
+    for partBlock in cleanData:gmatch("([^|]+)") do
+        local x, y, z = partBlock:match("Position:%s*%(([^,]+),%s*([^,]+),%s*([^)]+)%)")
+        if x and y and z then
+            local rx, ry, rz = partBlock:match("Rotation:%s*%(([^,]+),%s*([^,]+),%s*([^)]+)%)")
+            local sx, sy, sz = partBlock:match("Size:%s*%(([^,]+),%s*([^,]+),%s*([^)]+)%)")
+            
+            local shape = partBlock:match("Shape:%s*([%a%d]+)")
+            local className = partBlock:match("Class:%s*([%a%d]+)") or partBlock:match("ClassName:%s*([%a%d]+)") or partBlock:match("Type:%s*([%a%d]+)")
+            
+            local r, g, b = partBlock:match("Color:%s*([^,]+),%s*([^,]+),%s*([^%s\r\n]+)")
+            local mat = partBlock:match("Material:%s*([%a%d]+)")
+            local trans = partBlock:match("Transparency:%s*([%d%.]+)")
+            
+            local decals = {}
+            for face in string.gmatch("Top Bottom Left Right Front Back", "%a+") do
+                local dId = partBlock:match("Decal%." .. face .. "%s*=%s*(%d+)")
+                if dId then decals[face] = dId end
+            end
+            
+            local textures = {}
+            for face in string.gmatch("Top Bottom Left Right Front Back", "%a+") do
+                local tId = partBlock:match("Texture%." .. face .. "%s*=%s*(%d+)")
+                if tId then textures[face] = tId end
+            end
+            
+            local surfaces = {}
+            local generalStud = (partBlock:match("Stud:%s*[Tt]rue") or partBlock:match("Studs:%s*[Tt]rue")) and true or false
+            for face in string.gmatch("Top Bottom Left Right Front Back", "%a+") do
+                local faceStud = (partBlock:match("Stud%." .. face .. ":%s*[Tt]rue") or partBlock:match("Studs%." .. face .. ":%s*[Tt]rue")) and true or false
+                if faceStud or generalStud then
+                    surfaces[face] = Enum.SurfaceType.Studs
+                end
+            end
+            
+            local meshType = partBlock:match("MeshType:%s*(%a+)")
+            local meshId = partBlock:match("MeshId:%s*(%S+)") or partBlock:match("Mesh:%s*(%S+)")
+            local meshTextureId = partBlock:match("MeshTextureId:%s*(%S+)") or partBlock:match("MeshTexture:%s*(%S+)")
+            
+            local msStr = partBlock:match("MeshScale:%s*([^\n\r]+)")
+            local msX, msY, msZ = 1, 1, 1
+            if msStr then
+                local ex, ey, ez = msStr:match("([%d%.]+)%s*,%s*([%d%.]+)%s*,%s*([%d%.]+)")
+                if ex and ey and ez then msX, msY, msZ = ex, ey, ez end
+            end
+            
+            -- بررسی و دریافت LightRange و LightBrightness (جاهای حاوی Light: True نادیده گرفته می‌شوند)
+            local lRangeStr = partBlock:match("LightRange:%s*(%-?[%d%.]+)")
+            local lBrightStr = partBlock:match("LightBrightness:%s*(%-?[%d%.]+)")
+            local lightRange = tonumber(lRangeStr)
+            local lightBrightness = tonumber(lBrightStr)
+            local hasLight = (lightRange ~= nil or lightBrightness ~= nil)
+
+            local hasFire = partBlock:match("Fire:%s*[Tt]rue") and true or false
+            local hasSparkles = partBlock:match("Sparkles:%s*[Tt]rue") and true or false
+            local hasSmoke = partBlock:match("Smoke:%s*[Tt]rue") and true or false
+            local isUnanchored = partBlock:match("Unanchored:%s*[Tt]rue") and true or false
+            
+            local f3xShape = "Normal"
+            if partBlock:match("SpawnPoint:%s*[Tt]rue") or shape == "Spawn" or className == "SpawnLocation" then 
+                f3xShape = "Spawn"
+            elseif partBlock:match("VehicleSeat:%s*[Tt]rue") or shape == "VehicleSeat" or className == "VehicleSeat" then 
+                f3xShape = "Vehicle Seat"
+            elseif partBlock:match("Seat:%s*[Tt]rue") or shape == "Seat" or className == "Seat" then 
+                f3xShape = "Seat"
+            elseif shape == "Cylinder" or className == "CylinderPart" then 
+                f3xShape = "Cylinder"
+            elseif shape == "Ball" or shape == "Sphere" then 
+                f3xShape = "Ball"
+            elseif shape == "Wedge" or className == "WedgePart" then 
+                f3xShape = "Wedge"
+            elseif shape == "Corner" or shape == "CornerWedge" or className == "CornerWedgePart" then 
+                f3xShape = "Corner"
+            elseif shape == "Truss" or className == "TrussPart" then 
+                f3xShape = "Truss" 
+            end
+            
+            local pColor = Color3.new(1, 1, 1)
+            if r and g and b then
+                local rn, gn, bn = safeNum(r), safeNum(g), safeNum(b)
+                if rn > 1 or gn > 1 or bn > 1 then pColor = Color3.fromRGB(rn, gn, bn)
+                else pColor = Color3.new(rn, gn, bn) end
+            end
+            
+            table.insert(partsToBuild, {
+                pos = Vector3.new(safeNum(x), safeNum(y), safeNum(z)),
+                rot = Vector3.new(safeNum(rx), safeNum(ry), safeNum(rz)),
+                shape = f3xShape, size = Vector3.new(safeNum(sx,1), safeNum(sy,1), safeNum(sz,1)),
+                color = pColor, material = mat or "Plastic", transparency = safeNum(trans),
+                decals = decals, textures = textures, surfaces = surfaces,
+                meshType = meshType, meshId = meshId, meshTextureId = meshTextureId, 
+                meshScale = Vector3.new(safeNum(msX, 1), safeNum(msY, 1), safeNum(msZ, 1)),
+                hasLight = hasLight, lightRange = lightRange, lightBrightness = lightBrightness,
+                hasFire = hasFire, hasSparkles = hasSparkles, hasSmoke = hasSmoke,
+                collision = not (partBlock:match("CanCollide:%s*[Ff]alse")),
+                isUnanchored = isUnanchored
+            })
+        end
+    end
+    
+    local totalParts = #partsToBuild
+    if totalParts == 0 then warn("خطا: پارتی یافت نشد!") return end
+
+    local batches = {
+        resize = {}, color = {}, material = {}, anchor = {}, unanchor = {}, collision = {},
+        meshCreate = {}, meshSync = {}, 
+        lightCreate = {}, lightSync = {}, decorationCreate = {}, surface = {},
+        decalCreate = {Top={}, Bottom={}, Left={}, Right={}, Front={}, Back={}},
+        decalSync = {Top={}, Bottom={}, Left={}, Right={}, Front={}, Back={}}
+    }
+    
+    local completed = 0
+
+    for i, pData in ipairs(partsToBuild) do
+        if i % 50 == 0 then
+            RunService.Heartbeat:Wait()
+        end
+
+        task.spawn(function()
+            local baseCFrame = CFrame.new(pData.pos) * CFrame.fromOrientation(math.rad(pData.rot.X), math.rad(pData.rot.Y), math.rad(pData.rot.Z))
+
+            local success, p = pcall(function()
+                return remote:InvokeServer("CreatePart", pData.shape, baseCFrame, workspace)
+            end)
+            
+            if success and p and typeof(p) == "Instance" then
+                table.insert(batches.resize, {Part = p, CFrame = baseCFrame, Size = pData.size})
+                table.insert(batches.color, {Part = p, Color = pData.color})
+                
+                table.insert(batches.anchor, {Part = p, Anchored = true})
+                if pData.isUnanchored then
+                    table.insert(batches.unanchor, {Part = p, Anchored = false})
+                end
+
+                table.insert(batches.collision, {Part = p, CanCollide = pData.collision})
+                
+                local matSuccess, matEnum = pcall(function() return Enum.Material[pData.material:gsub("%s+", "")] end)
+                table.insert(batches.material, {Part = p, Material = matSuccess and matEnum or Enum.Material.Plastic, Transparency = pData.transparency})
+                
+                if next(pData.surfaces) ~= nil then
+                    local appliedSurfaces = {}
+                    for faceKey, surfEnum in pairs(pData.surfaces) do
+                        appliedSurfaces[faceKey] = surfEnum
+                    end
+                    table.insert(batches.surface, {Part = p, Surfaces = appliedSurfaces})
+                end
+                
+                if pData.hasLight or LIGHT_ALL_PARTS then
+                    local targetRange = pData.lightRange or tonumber(GLOBAL_LIGHT_RANGE) or 20
+                    local targetBright = pData.lightBrightness or tonumber(GLOBAL_LIGHT_BRIGHTNESS) or 0.011
+                    
+                    table.insert(batches.lightCreate, {Part = p, LightType = "PointLight"})
+                    table.insert(batches.lightSync, {
+                        Part = p, LightType = "PointLight", Range = targetRange, 
+                        Brightness = targetBright, Color = Color3.new(1, 1, 1), Shadows = false
+                    })
+                end
+                
+                if pData.hasFire then table.insert(batches.decorationCreate, {Part = p, DecorationType = "Fire"}) end
+                if pData.hasSparkles then table.insert(batches.decorationCreate, {Part = p, DecorationType = "Sparkles"}) end
+                if pData.hasSmoke then table.insert(batches.decorationCreate, {Part = p, DecorationType = "Smoke"}) end
+                
+                if pData.meshId or pData.meshType then
+                    table.insert(batches.meshCreate, {Part = p})
+                    local mTypeEnum = Enum.MeshType.FileMesh
+                    if pData.meshType then
+                        local meshTypeMap = {
+                            File = "FileMesh", FileMesh = "FileMesh", Block = "Brick", Brick = "Brick",
+                            Head = "Head", Sphere = "Sphere", Wedge = "Wedge", Cylinder = "Cylinder"
+                        }
+                        local mappedType = meshTypeMap[pData.meshType] or pData.meshType
+                        local typeSuccess, typeEnum = pcall(function() return Enum.MeshType[mappedType] end)
+                        if typeSuccess and typeEnum then mTypeEnum = typeEnum end
+                    end
+                    
+                    local mId, tId = "", ""
+                    if pData.meshId then local x = pData.meshId:match("%d+") if x then mId = "rbxassetid://"..x end end
+                    if pData.meshTextureId then local x = pData.meshTextureId:match("%d+") if x then tId = "rbxassetid://"..x end end
+                    
+                    table.insert(batches.meshSync, {
+                        Part = p, MeshType = mTypeEnum, MeshId = mId, 
+                        TextureId = tId, Scale = pData.meshScale, Offset = Vector3.new(0, 0, 0)
+                    })
+                end
+                
+                for faceName, dId in pairs(pData.decals) do
+                    local formattedFace = faceName:sub(1,1):upper() .. faceName:sub(2):lower()
+                    local faceSuccess, faceEnum = pcall(function() return Enum.NormalId[formattedFace] end)
+                    if faceSuccess and faceEnum and dId:match("%d+") then
+                        table.insert(batches.decalCreate[formattedFace], {Part = p, Face = faceEnum, TextureType = "Decal"})
+                        table.insert(batches.decalSync[formattedFace], {Part = p, Face = faceEnum, TextureType = "Decal", Texture = "rbxassetid://"..dId:match("%d+")})
+                    end
+                end
+
+                for faceName, tId in pairs(pData.textures) do
+                    local formattedFace = faceName:sub(1,1):upper() .. faceName:sub(2):lower()
+                    local faceSuccess, faceEnum = pcall(function() return Enum.NormalId[formattedFace] end)
+                    if faceSuccess and faceEnum and tId:match("%d+") then
+                        table.insert(batches.decalCreate[formattedFace], {Part = p, Face = faceEnum, TextureType = "Texture"})
+                        table.insert(batches.decalSync[formattedFace], {Part = p, Face = faceEnum, TextureType = "Texture", Texture = "rbxassetid://"..tId:match("%d+")})
+                    end
+                end
+            end
+            completed = completed + 1
+        end)
+    end
+    
+    while completed < totalParts do RunService.Heartbeat:Wait() end
+    
+    FireMassiveSync("SyncResize", batches.resize)
+    FireMassiveSync("SyncColor", batches.color)
+    FireMassiveSync("SyncMaterial", batches.material)
+    FireMassiveSync("SyncAnchor", batches.anchor)
+    FireMassiveSync("SyncCollision", batches.collision)
+    
+    if #batches.surface > 0 then
+        FireMassiveSync("SyncSurface", batches.surface)
+    end
+    
+    if #batches.lightCreate > 0 then 
+        FireMassiveSync("CreateLights", batches.lightCreate)
+        FireMassiveSync("SyncLighting", batches.lightSync)
+    end
+    
+    if #batches.decorationCreate > 0 then
+        FireMassiveSync("CreateDecorations", batches.decorationCreate)
+    end
+    
+    if #batches.meshCreate > 0 then 
+        FireMassiveSync("CreateMeshes", batches.meshCreate)
+        FireMassiveSync("SyncMesh", batches.meshSync)
+    end
+
+    local hasAnyDecal = false
+    for _, faceBatch in pairs(batches.decalCreate) do
+        if #faceBatch > 0 then hasAnyDecal = true break end
+    end
+
+    if hasAnyDecal then 
+        for faceName, faceBatch in pairs(batches.decalCreate) do
+            if #faceBatch > 0 then
+                FireMassiveSync("CreateTextures", faceBatch)
+                FireMassiveSync("SyncTexture", batches.decalSync[faceName])
+            end
+        end
+    end
+
+    while ActiveSyncs > 0 do 
+        RunService.Heartbeat:Wait() 
+    end
+    
+    if #batches.unanchor > 0 then
+        FireMassiveSync("SyncAnchor", batches.unanchor)
+        while ActiveSyncs > 0 do 
+            RunService.Heartbeat:Wait() 
+        end
+    end
+    
+end
+
+task.spawn(function()
+    SetFreeze(true)              
+    RemoveAllPlayers()        
+    FastClearMap()
+    
+    while ActiveSyncs > 0 do RunService.Heartbeat:Wait() end
+            
+    BuildAndVerifyMap(RawData)
+    SetFreeze(false)
+    local p, p2 = game.Players.LocalPlayer.Character, {}
+    for _, v in pairs(workspace:GetDescendants()) do 
+        if v:IsA("SpawnLocation") then table.insert(p2, v) end 
+    end
+    p:PivotTo(#p2 > 0 and p2[math.random(#p2)].CFrame + Vector3.new(0, 3, 0) or CFrame.new(0, 5, 0))              
+    
+end)
