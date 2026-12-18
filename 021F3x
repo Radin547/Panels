@@ -14,7 +14,7 @@ local Allowed = {
     ["838wwww"] = true,
 }
 
---// DEBUG (برای تست - بعداً می‌تونی کامنت کنی)
+--// DEBUG
 print("[021] LocalPlayer.Name:", localPlayer and localPlayer.Name)
 print("[021] Access:", localPlayer and Allowed[localPlayer.Name])
 
@@ -36,6 +36,7 @@ local Scripts = {
     {Name="Natural Disaster Map", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Natural"},
     {Name="Realm", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Realm%20Ok"},
     {Name="Realm2", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Realm%20Naz"},
+    {Name="Realm3", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Script%20Map%205"},
     {Name="Particle", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Particle"},
     {Name="Particle +18", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Particle%20Ns"},
     {Name="Decal Spam", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Decal%20Spam%2BSky"},
@@ -46,6 +47,8 @@ local Scripts = {
     {Name="Nazi Flag[By C00LHACK]", URL="https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/script431"},
     {Name="Nazi Sky", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Sky%20Nazi"},
     {Name="Dancing Skeleton Sky", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Skeleton"},
+    {Name="BSOD Decal Spam", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/BSOD"},
+    {Name="Free Boombox Map", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Boom"},
 }
 
 --// HD ADMIN COMMAND SLOTS
@@ -171,7 +174,7 @@ scriptFrame.BackgroundTransparency = 1
 scriptFrame.BorderColor3 = GREEN
 scriptFrame.ScrollBarThickness = 4
 scriptFrame.ScrollBarImageColor3 = GREEN
-scriptFrame.CanvasSize = UDim2.fromOffset(0,20*31)
+scriptFrame.CanvasSize = UDim2.fromOffset(0,#Scripts*31 + 10)
 scriptFrame.Parent = main
 
 --// COMMAND SCROLLING FRAME
@@ -182,7 +185,7 @@ commandFrame.BackgroundTransparency = 1
 commandFrame.BorderColor3 = GREEN
 commandFrame.ScrollBarThickness = 4
 commandFrame.ScrollBarImageColor3 = GREEN
-commandFrame.CanvasSize = UDim2.fromOffset(0,20*31)
+commandFrame.CanvasSize = UDim2.fromOffset(0,#Commands*31 + 10)
 commandFrame.Parent = main
 
 local function makeSlot(parent,text,index)
