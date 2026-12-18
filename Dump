@@ -1,0 +1,220 @@
+
+--==================================================
+-- ADVANCED MAP EXPORTER V3
+-- SINGLE SCRIPT OUTPUT
+-- Run in Studio Command Bar (Edit Mode)
+--==================================================
+
+local Workspace = game:GetService("Workspace")
+local SSS = game:GetService("ServerScriptService")
+
+local LIGHT_ALL_PARTS = false
+local GLOBAL_LIGHT_RANGE = 20
+local GLOBAL_LIGHT_BRIGHTNESS = 0.011
+
+local MAX_SOURCE = 199000
+
+local function fmt(n)
+    return string.format("%.4f", n)
+end
+
+local function vec(v)
+    return string.format(
+        "(%s, %s, %s)",
+        fmt(v.X), fmt(v.Y), fmt(v.Z)
+    )
+end
+
+local function color(c)
+    return string.format(
+        "%s, %s, %s",
+        fmt(c.R), fmt(c.G), fmt(c.B)
+    )
+end
+
+local function exportPart(part, index)
+    local out = {}
+
+    local function add(k, v)
+        out[#out + 1] = "   " .. k .. ": " .. tostring(v)
+    end
+
+    out[#out + 1] = "Part " .. index .. ":"
+
+    add("Name", string.format("%q", part.Name))
+    add("ClassName", part.ClassName)
+    add("Position", vec(part.Position))
+    add("Rotation", vec(part.Orientation))
+    add("Size", vec(part.Size))
+    add("Color", color(part.Color))
+    add("Material", part.Material.Name)
+    add("Transparency", fmt(part.Transparency))
+    add("Reflectance", fmt(part.Reflectance))
+    add("CanCollide", part.CanCollide)
+    add("CanTouch", part.CanTouch)
+    add("CanQuery", part.CanQuery)
+    add("Anchored", part.Anchored)
+    add("CastShadow", part.CastShadow)
+
+    -- Geometry
+
+    if part:IsA("Part") then
+        add("Shape", part.Shape.Name)
+    elseif part:IsA("WedgePart") then
+        add("Geometry", "Wedge")
+    elseif part:IsA("CornerWedgePart") then
+        add("Geometry", "CornerWedge")
+    elseif part:IsA("TrussPart") then
+        add("Geometry", "Truss")
+    end
+
+    -- MeshPart
+
+    if part:IsA("MeshPart") then
+        add("MeshType", "FileMesh")
+        add("MeshId", part.MeshId)
+        add("TextureID", part.TextureID)
+        add("DoubleSided", part.DoubleSided)
+    end
+
+    -- Union
+
+    if part:IsA("UnionOperation") then
+        add("Geometry", "Union")
+        add("UsePartColor", part.UsePartColor)
+    end
+
+    -- Descendants
+
+    for _, child in ipairs(part:GetDescendants()) do
+
+        if child:IsA("SpecialMesh") then
+            add("MeshType", child.MeshType.Name)
+            add("MeshId", child.MeshId)
+            add("MeshScale", vec(child.Scale))
+            add("MeshOffset", vec(child.Offset))
+            add("MeshVertexColor", vec(child.VertexColor))
+
+        elseif child:IsA("Decal") then
+            add("Decal." .. child.Face.Name, child.Texture)
+            add("DecalTransparency", fmt(child.Transparency))
+
+        elseif child:IsA("Texture") then
+            add("Texture." .. child.Face.Name, child.Texture)
+            add("TextureStudsPerTileU", child.StudsPerTileU)
+            add("TextureStudsPerTileV", child.StudsPerTileV)
+
+        elseif child:IsA("PointLight")
+            or child:IsA("SpotLight")
+            or child:IsA("SurfaceLight") then
+
+            add("Light", true)
+            add("LightType", child.ClassName)
+            add("LightRange", child.Range)
+            add("LightBrightness", child.Brightness)
+            add("LightColor", color(child.Color))
+            add("LightShadows", child.Shadows)
+
+        elseif child:IsA("Fire") then
+            add("Fire", true)
+            add("FireSize", child.Size)
+            add("FireHeat", child.Heat)
+
+        elseif child:IsA("Sparkles") then
+            add("Sparkles", true)
+
+        elseif child:IsA("Smoke") then
+            add("Smoke", true)
+            add("SmokeSize", child.Size)
+            add("SmokeOpacity", child.Opacity)
+
+        elseif child:IsA("Attachment") then
+            add("Attachment", child.Name)
+            add("AttachmentPosition", vec(child.Position))
+        end
+    end
+
+    -- SpawnLocation
+
+    if part:IsA("SpawnLocation") then
+        add("SpawnPoint", true)
+        add("Neutral", part.Neutral)
+        add("AllowTeamChangeOnTouch", part.AllowTeamChangeOnTouch)
+    end
+
+    -- Global Light Settings
+
+    if LIGHT_ALL_PARTS then
+        add("GlobalLightRange", GLOBAL_LIGHT_RANGE)
+        add("GlobalLightBrightness", GLOBAL_LIGHT_BRIGHTNESS)
+    end
+
+    return table.concat(out, "\n")
+end
+
+-- COLLECT PARTS
+
+local parts = {}
+
+for _, obj in ipairs(Workspace:GetDescendants()) do
+    if obj:IsA("BasePart") then
+        parts[#parts + 1] = obj
+    end
+end
+
+-- EXPORT DATA
+
+local output = {
+    "-- ADVANCED MAP EXPORTER V3",
+    "-- Total Parts: " .. #parts,
+    ""
+}
+
+for i, part in ipairs(parts) do
+    output[#output + 1] = exportPart(part, i)
+    output[#output + 1] = ""
+end
+
+local data = table.concat(output, "\n")
+
+print("Parts:", #parts)
+print("Characters:", #data)
+
+-- SOURCE LIMIT CHECK
+
+if #data >= MAX_SOURCE then
+    warn("EXPORT TOO LARGE!")
+    warn("Characters:", #data)
+    warn("Maximum:", MAX_SOURCE)
+    return
+end
+
+-- SAVE SCRIPT
+
+local result = Instance.new("Script")
+result.Name = "MapExportData"
+
+local success, err = pcall(function()
+    result.Source = data
+end)
+
+if not success then
+    result:Destroy()
+    warn("Could not write Script.Source:", err)
+    return
+end
+
+local old = SSS:FindFirstChild("MapExportData")
+
+if old then
+    old:Destroy()
+end
+
+result.Parent = SSS
+
+print("================================")
+print("MAP EXPORT SUCCESSFUL")
+print("Parts:", #parts)
+print("Characters:", #data)
+print("Saved: ServerScriptService.MapExportData")
+print("================================")
