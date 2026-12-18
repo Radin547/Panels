@@ -26,7 +26,7 @@ local F3XCommand = "btools"
 local Scripts = {
     {Name="Iran Tower Map[By C00LHACK]", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Iran%20Tower"},
     {Name="Nazi Map", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Nazi%20Map"},
-    {Name="Meep City", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Meep"},
+    {Name="Meep City", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Meep"},
     {Name="Natural Disaster Map", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Natural"},
     {Name="Realm", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Realm%20Ok"},
     {Name="Realm2", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Realm%20Naz"},
