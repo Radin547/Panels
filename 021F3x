@@ -12,6 +12,7 @@ local Allowed = {
     ["Arta13065"] = true,
     ["radin1360"] = true,
     ["838wwww"] = true,
+    ["RADINY3K"] = true,
 }
 
 --// DEBUG
