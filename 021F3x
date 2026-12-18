@@ -38,6 +38,8 @@ local Scripts = {
     {Name="Realm", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Realm%20Ok"},
     {Name="Realm2", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Realm%20Naz"},
     {Name="Realm3", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Script%20Map%205"},
+    {Name="Prison Life Map", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/prisonlife"},
+    {Name="Brookhaven Map", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Brookhaven"},
     {Name="Particle", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Particle"},
     {Name="Particle +18", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Particle%20Ns"},
     {Name="Decal Spam", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Decal%20Spam%2BSky"},
