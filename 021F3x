@@ -9,12 +9,17 @@ local localPlayer = Players.LocalPlayer
 
 --// ACCESS CONTROL
 local Allowed = {
-    Arta13065 = true,
-    radin1360 = true,
-    838wwww = true,
+    ["Arta13065"] = true,
+    ["radin1360"] = true,
+    ["838wwww"] = true,
 }
 
-if not Allowed[localPlayer.Name] then
+--// DEBUG (برای تست - بعداً می‌تونی کامنت کنی)
+print("[021] LocalPlayer.Name:", localPlayer and localPlayer.Name)
+print("[021] Access:", localPlayer and Allowed[localPlayer.Name])
+
+if not localPlayer or not Allowed[localPlayer.Name] then
+    warn("[021] ACCESS DENIED for:", localPlayer and localPlayer.Name)
     localPlayer:Kick("شما دسترسی لازم برای استفاده از این پنل را ندارید!")
     return
 end
@@ -208,13 +213,13 @@ local function executeScript(url)
     end
 end
 
---// SEND COMMAND VIA CHAT (ترکیب همه روشها)
+--// SEND COMMAND VIA CHAT
 local function sendChatCommand(cmd)
     local fullCmd = ";" .. cmd
     print("[021] === SENDING ===")
     print("[021] Full command:", fullCmd)
-    
-    -- روش ۱: TextChatService:SendAsync
+
+    -- Method 1: TextChatService:SendAsync
     local ok1 = pcall(function()
         local channels = TextChatService:FindFirstChild("TextChannels")
         if channels then
@@ -227,8 +232,8 @@ local function sendChatCommand(cmd)
         end
     end)
     if ok1 then return true end
-    
-    -- روش ۲: SayMessageRequest
+
+    -- Method 2: SayMessageRequest
     local ok2 = pcall(function()
         local chatEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
         if chatEvents then
@@ -241,19 +246,17 @@ local function sendChatCommand(cmd)
         end
     end)
     if ok2 then return true end
-    
-    -- روش ۳: VirtualInputManager (شبیهسازی تایپ)
+
+    -- Method 3: VirtualInputManager
     local ok3 = pcall(function()
         local VirtualInputManager = game:GetService("VirtualInputManager")
-        
-        -- زدن /
+
         VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Slash, false, game)
         task.wait(0.1)
         VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Slash, false, game)
         task.wait(0.1)
-        
-        -- تایپ کردن بقیه کامند (بدون / چون خودمون زدیم)
-        local textToType = fullCmd:sub(2) -- حذف ;
+
+        local textToType = fullCmd:sub(2)
         for i = 1, #textToType do
             local char = textToType:sub(i, i)
             if char == " " then
@@ -270,18 +273,17 @@ local function sendChatCommand(cmd)
             end
             task.wait(0.02)
         end
-        
-        -- زدن Enter
+
         task.wait(0.1)
         VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Return, false, game)
         task.wait(0.05)
         VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Return, false, game)
-        
+
         print("[021] ✅ Method 3: VirtualInputManager")
         return true
     end)
     if ok3 then return true end
-    
+
     warn("[021] ❌ All methods failed!")
     return false
 end
