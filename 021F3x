@@ -1,3 +1,350 @@
--- Obfuscated with Matcha Obfuscator
--- https://github.com/matcha-obfuscator
-local __0x67s={"\146\120\84\121\210\129\213\214\17","\146\120\84\121\220\149\195\199\18\61","\157\61\127\76\200\165\151\238","\148\43","\246\47\29\45\216\211\207\147\58\38\93\230\113\67\108\250\133\211\147\14\38\87\165\120\95\126\248\149\219\223\4","\148\120\92\97\247\131\214\199\24\55\103\178\114\94\108\249\133","\146\120\84\121\221\136\214\199\46\54\70\176\116\79\104","\149\126\94\98\242\140\222\221\26\21\70\167\112\73","\135\72\120\66\205\161\225\246\71\115\123\128\91","\135\72\120\66\205\161\225\246\71\115\123\136","\135\113\64\108\246","\253\112\89\126\247\131\151\130\79\102\13\255\40\31\59\170\217\128\131\79\96\5\230\38\92\100\234\131\223\147\77\125\4\241\61\23\123\241\140\194\222\24\115\6\246","\132\124\95\101\255\146","\253\112\89\126\247\131\151\130\78\101\7\243\43\21\52\172\213\135\131\73\99\4\230\38\92\100\234\131\223\147\77\125\6\243\61\23\123\241\140\194\222\24\115\6\246","\136\124\95\101\251\133\211","\253\112\89\126\247\131\151\129\73\100\12\255\46\31\58\175\192\140\197\18\63\65\171\120\12\63\174","\135\113\64\108\246\192\254\192\93\20\70\163\124\88","\253\112\89\126\247\131\151\139\72\96\13\246\41\30\58\173\210\129\133\75\97\20\253\109\69\121\253\136\151\131\83\98\2\230\38\90\98\242\149\218\214\93\97\4","\135\113\69\45\223\140\222","\253\112\89\126\247\131\151\138\76\102\6\244\37\20\60\175\212\130\139\69\96\20\253\109\69\121\253\136\151\131\83\102\20\253\107\67\97\235\141\210\147\79\99","\151\104\94\108\240","\253\112\89\126\247\131\151\130\78\100\3\246\42\27\58\174\213\132\134\75\99\7\230\38\92\100\234\131\223\147\77\125\13\230\38\90\98\242\149\218\214\93\97\4","\149\124\95\116","\253\112\89\126\247\131\151\130\77\99\6\242\41\28\59\168\213\142\138\74\103\0\230\38\92\100\234\131\223\147\76\125\5\244\61\23\123\241\140\194\222\24\115\6\246","\149\124\95\116\172","\253\112\89\126\247\131\151\132\77\107\13\240\45\25\52\167\212\142\129\74\98\20\253\107\67\97\235\141\210\147\79\99","\141\117\65\104\236\192\253\198\16\35\71\178\100\64\104\190\210","\253\112\89\126\247\131\151\130\77\103\12\241\36\31\57\166\210\128\139\74\101\7\230\38\90\98\242\149\218\214\93\97\4","\143\78\101\94","\253\112\89\126\247\131\151\130\79\107\12\246\47\20\57\170\212\129\131\79\100\4\230\38\92\100\234\131\223\147\77\125\6\230\38\90\98\242\149\218\214\93\97\4","\135\111\77\111\247\131","\253\112\89\126\247\131\151\132\79\96\2\255\43\21\53\172\210\142\138\77\98\20\253\107\67\97\235\141\210\147\79\99","\245\41","\253\112\89\126\247\131\151\130\77\98\6\242\47\29\57\170\208\142\134\74\106\4\230\38\92\100\234\131\223\147\77\125\4\242\61\23\123\241\140\194\222\24\115\6\246","\139\124\69\99","\157\61\106\62\198\192\234","\157\61\100\73\190\161\243\254\52\29\20\155","\180\43","\148\104\66\94\251\146\193\218\30\54","\143\111\77\99\190\180\216\196\24\33\20\139\124\92\86\220\153\151\240\77\99\120\142\92\111\70\195","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\100\167\115\73\97\237\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\143\111\77\99\187\210\135\231\18\36\81\180","\136\124\86\100\190\173\214\195","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\100\167\115\73\97\237\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\136\124\86\100\187\210\135\254\28\35","\139\120\73\125\190\163\222\199\4","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\139\120\73\125","\136\124\88\120\236\129\219\147\57\58\71\167\110\88\104\236\192\250\210\13","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\100\167\115\73\97\237\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\136\124\88\120\236\129\219","\148\120\77\97\243","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\148\120\77\97\243\197\133\131\50\56","\148\120\77\97\243\210","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\148\120\77\97\243\197\133\131\51\50\78","\148\120\77\97\243\211","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\149\126\94\100\238\148\146\129\77\30\85\182\56\30\61\171","\148\120\77\97\243\212","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\149\126\94\100\238\148\250\210\13\107","\150\111\69\126\241\142\151\255\20\53\81\230\80\77\125","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\100\167\115\73\97\237\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\182\111\69\126\241\142\219\218\27\54","\132\111\67\98\245\136\214\197\24\61\20\139\124\92","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\100\167\115\73\97\237\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\132\111\67\98\245\136\214\197\24\61","\128\120\66\110\247\142\208\147\48\50\68","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\149\126\94\100\238\148\250\210\13\100","\149\118\85\111\241\152\151\245\20\43","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\100\167\115\73\97\237\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\149\118\85\111\241\152\146\129\77\5\93\181\116\78\97\251","\150\124\94\121\247\131\219\214","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\150\124\94\121\247\131\219\214","\150\124\94\121\247\131\219\214\93\120\5\254","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\150\124\94\121\247\131\219\214\88\97\4\136\110","\130\120\79\108\242\192\228\195\28\62","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\130\120\79\108\242\197\133\131\46\35\85\171\56\30\79\205\139\206","\130\120\79\108\242\192\228\195\28\62\6","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\130\120\79\108\242\197\133\131\11\97","\130\120\79\108\242\192\228\195\28\62\20\237\44\20","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\130\120\79\108\187\210\245\130\69","\148\120\86\108\190\176\222\192\21\33\91\230\89\73\110\255\140\151\224\13\50\89","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\150\116\95\101\236\143","\146\120\77\96\190\208\133\130\93\23\81\165\124\64\45\205\144\214\222","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\146\120\77\96\187\210\135\131\79\98\17\244\45\104\104\253\129\219\150\79\99\103\182\124\65","\136\124\86\100\190\166\219\210\26\8\118\191\61\111\61\174\172\255\242\62\24\105","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\120\94\96\247\153\214\130\79\96\5\233\78\79\127\247\144\195\130\82\33\81\160\110\3\101\251\129\211\192\82\62\85\175\115\3\126\253\146\222\195\9\103\7\247","\136\124\86\100\190\179\220\202","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\100\167\115\73\97\237\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\149\118\85\40\172\208\249\210\7\58","\130\124\66\110\247\142\208\147\46\56\81\170\120\88\98\240\192\228\216\4","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\100\167\115\73\97\237\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\149\118\73\97\251\148\216\221","\132\78\99\73\190\164\210\208\28\63\20\149\109\77\96","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\132\78\99\73","\128\111\73\104\190\162\216\220\16\49\91\190\61\97\108\238","\174\105\88\125\237\218\152\156\15\50\67\232\122\69\121\246\149\213\198\14\54\70\165\114\66\121\251\142\195\157\30\60\89\233\79\77\105\247\142\130\135\74\124\103\165\111\69\125\234\207\197\214\27\32\27\174\120\77\105\237\207\218\210\20\61\27\132\114\67\96","\246\47\29\45\216\211\207\147\58\38\93","\128\46\116","\150\124\66\104\242\161\194\199\18\0\85\176\120","\157\61\126\59\190\189","\150\113\77\116\251\146\196","\157\61\127\78\204\169\231\231\46\115\105","\157\45\30\60\195\192\251\220\30\50\88\150\113\77\116\251\146\153\253\28\62\81\252","\149\126\94\98\242\140\222\221\26\21\70\167\112\73","\157\45\30\60\195\192\246\208\30\54\71\181\39","\135\111\88\108\175\211\135\133\72","\180\124\72\100\240\209\132\133\77","\254\46\20\122\233\151\192","\148\92\104\68\208\185\132\248","\149\73\109\89\203\179\141\147\47\22\117\130\68","\157\69\113","\152\38\7","\157\45\30\60\195\192\138\142\64\115\103\143\81\105\67\202\192\255\247\93\16\123\139\80\109\67\218\192\138\142\64","\157\45\30\60\195\192\241\198\17\63\14","\253","\157\45\30\60\195\192\228\214\19\39\20\176\116\77\45\214\164\246\215\16\58\90\142\89\111\97\247\133\217\199\83\0\93\161\115\77\97\237\206\229\214\12\38\81\181\105\111\98\243\141\214\221\25\0\93\170\120\66\121","\157\45\30\60\195\192\229\214\12\38\81\181\105\111\98\243\141\214\221\25\0\93\170\120\66\121\190\137\217\197\18\56\81\230\123\77\100\242\133\211","\157\45\30\60\195\192\255\247\60\55\89\175\115\100\73\221\140\222\214\19\39\26\149\116\75\99\255\140\196\157\47\54\69\179\120\95\121\221\143\218\222\28\61\80\149\116\64\104\240\148\151\221\18\39\20\160\114\89\99\250","\142\89\109\105\243\137\217\251\57\16\88\175\120\66\121","\149\124\85\64\251\147\196\210\26\54\102\163\108\89\104\237\148","\135\113\64","\157\45\30\60\195\192\241\210\17\63\86\167\126\71\55\190\179\214\202\48\54\71\181\124\75\104\204\133\198\198\24\32\64","\130\120\74\108\235\140\195\240\21\50\64\149\100\95\121\251\141\244\219\28\39\113\176\120\66\121\237","\150\113\77\116\251\146\240\198\20","\246\47\29\45\216\211\207\147\58\6\125","\149\126\94\104\251\142\240\198\20","\164\105\67\98\242\147","\128\111\77\96\251","\157\45\30\60\195\192\251\220\28\55\71\178\111\69\99\249\192\210\193\15\60\70\252\61","\157\45\30\60\195\192\242\203\24\48\65\178\116\67\99\190\133\197\193\18\33\14\230","\150\124\66\104\242\161\194\199\18\0\85\176\120","\227\45\30\105\190\156\151\150\14","\138\82\109\73\215\174\240\137\93","\157\45\30\60\195\192\229\198\19\61\93\168\122\12\126\253\146\222\195\9\105","\149\73\109\89\203\179\141\147\47\22\117\130\68","\136\82\12\78\209\173\250\242\51\23\20\149\88\120","\133\80\104\55\190","\157\45\30\60\195\192\229\198\19\61\93\168\122\12\110\241\141\218\210\19\55\14","\149\73\109\89\203\179\141\147\47\22\117\130\68","\147\110\73\127\215\142\199\198\9\0\81\180\107\69\110\251"};local __0x68k={198,29,44,13,158,224,183,179,125,83,52};local function __0x66d(__0x75i) local __0x6ae=__0x67s[__0x75i];local __0x6bo={};for __0x69j=1,#__0x6ae do local __0x6cb=string.byte(__0x6ae,__0x69j);local __0x6dc=__0x68k[(__0x69j - 1) % #__0x68k + 1];local __0x70a,__0x71f=__0x6cb,__0x6dc;local __0x6er,__0x6fp=0,1;for __0x72q=0,7 do local __0x73u,__0x74v=__0x70a % 2,__0x71f % 2;if __0x73u ~= __0x74v then __0x6er=__0x6er + __0x6fp end;__0x70a=(__0x70a - __0x73u) / 2;__0x71f=(__0x71f - __0x74v) / 2;__0x6fp=__0x6fp * 2 end;__0x6bo[__0x69j]=string.char(__0x6er) end;return table.concat(__0x6bo) end;local _0x0,_0x47,_0x1,_0x2,_0x49,_0x3,_0x4a,_0x4,_0x4b,_0x5,_0x6,_0x4c,_0x7,_0x8,_0xd,_0x4d,_0xe,_0xf,_0x10,_0x11,_0x12,_0x13,_0x14,_0x50,_0x15,_0x16,_0x52,_0x1c,_0x1d,_0x1e,_0x1f,_0x20,_0x22,_0x23,_0x24,_0x25,_0x26,_0x5a,_0x27,_0x29,_0x2a,_0x31,_0x5d;local _0x65=2;while true do if _0x65 == 298 then _0x16=function(_0x17,_0x18,_0x19,_0x1a) local _0x1b;local _0x61=2;while true do if _0x61 == 54 then _0x1b.Position=_0x19;_0x61=60 elseif _0x61 == 71 then return _0x1b elseif _0x61 == 11 then _0x1b.BackgroundTransparency=2 - 1;_0x61=18 elseif _0x61 == 39 then _0x1b.TextSize=18 + 31 - 35;_0x61=46 elseif _0x61 == 30 then _0x1b.Font=Enum.Font.Code;_0x61=39 elseif _0x61 == 2 then _0x1b=Instance.new(__0x66d(1));_0x61=11 elseif _0x61 == 66 then _0x1b.Parent=_0x17;_0x61=71 elseif _0x61 == 22 then _0x1b.TextColor3=_0x12;_0x61=30 elseif _0x61 == 60 then _0x1b.Size=_0x1a;_0x61=66 elseif _0x61 == 18 then _0x1b.Text=_0x18;_0x61=22 elseif _0x61 == 46 then _0x1b.TextXAlignment=Enum.TextXAlignment.Left;_0x61=54 else break end end end;_0x65=304 elseif _0x65 == 422 then do local _0x56=716 end;_0x65=431 elseif _0x65 == 313 then _0x1c=function(_0x17,_0x18,_0x19,_0x1a) local _0x1b,_0x3e;local _0x62=4;while true do if _0x62 == 68 then do local _0x3f=183 end;_0x62=74 elseif _0x62 == 46 then _0x1b.BackgroundColor3=_0x13;_0x62=50 elseif _0x62 == 32 then _0x1b.Size=_0x1a;_0x62=37 elseif _0x62 == 4 then _0x1b=Instance.new(__0x66d(2));_0x62=11 elseif _0x62 == 37 then _0x3e=math.random() * 0;_0x62=46 elseif _0x62 == 16 then if false then local _0x3d=nil end;_0x62=23 elseif _0x62 == 87 then _0x1b.Parent=_0x17;_0x62=92 elseif _0x62 == 79 then _0x1b.TextSize=1 * 10 + 3;_0x62=87 elseif _0x62 == 61 then _0x1b.TextColor3=_0x12;_0x62=68 elseif _0x62 == 11 then _0x1b.Text=_0x18;_0x62=16 elseif _0x62 == 92 then return _0x1b elseif _0x62 == 74 then _0x1b.Font=Enum.Font.Code;_0x62=79 elseif _0x62 == 23 then _0x1b.Position=_0x19;_0x62=32 elseif _0x62 == 50 then _0x1b.BorderColor3=_0x12;_0x62=61 else break end end end;_0x65=318 elseif _0x65 == 418 then _0x24=_0x1c(_0x15,__0x66d(3),UDim2.fromOffset(102 + 108,4 * 8 + 6),UDim2.fromOffset(22 + 68,9 * 3 + 1));_0x65=422 elseif _0x65 == 600 then _0x26.Parent=_0x15;_0x65=605 elseif _0x65 == 262 then _0x15.Position=UDim2.new(0.5,-(73 * 4 + 3),0.5,-(54 * 6 + 1));_0x65=271 elseif _0x65 == 647 then _0x22.MouseButton1Click:Connect(function() _0x29.Text=__0x66d(4);_0x31(_0xe) end);_0x65=656 elseif _0x65 == 93 then _0x7={AutoSaveEnabled=true,LastSaveTime=1 - 1,SaveCount=1 - 1,Dirty=false,SaveConnection=nil};_0x65=100 elseif _0x65 == 537 then _0x26.Position=UDim2.fromOffset(8 + 292,46 + 69 - 12);_0x65=540 elseif _0x65 == 389 then _0x1.InputChanged:Connect(function(_0x21) if _0x1e and (_0x21.UserInputType == Enum.UserInputType.MouseMovement or _0x21.UserInputType == Enum.UserInputType.Touch) then local _0xb=_0x21.Position - _0x1f;_0x15.Position=UDim2.new(_0x20.X.Scale,_0x20.X.Offset + _0xb.X,_0x20.Y.Scale,_0x20.Y.Offset + _0xb.Y) end end);_0x65=397 elseif _0x65 == 561 then _0x5a=(75 + 0) * 1;_0x65=568 elseif _0x65 == 271 then _0x15.BackgroundColor3=_0x13;_0x65=275 elseif _0x65 == 135 then if not _0x5 or not _0x6[_0x5.Name] then pcall(_0x8);return end;_0x65=144 elseif _0x65 == 75 then _0x5=_0x0.LocalPlayer;_0x65=78 elseif _0x65 == 684 then print(__0x66d(5));_0x65=691 elseif _0x65 == 547 then _0x26.BackgroundTransparency=2 - 1;_0x65=558 elseif _0x65 == 31 then _0x2=game:GetService(__0x66d(6));_0x65=37 elseif _0x65 == 479 then _0x25.BackgroundTransparency=2 - 1;_0x65=486 elseif _0x65 == 304 then _0x52=(69 + 0) * 1;_0x65=313 elseif _0x65 == 341 then _0x1d.MouseButton1Click:Connect(function() _0x14:Destroy() end);_0x65=347 elseif _0x65 == 381 then _0x15.InputBegan:Connect(function(_0x21) if _0x21.UserInputType == Enum.UserInputType.MouseButton1 or _0x21.UserInputType == Enum.UserInputType.Touch then _0x1e=true;_0x1f=_0x21.Position;_0x20=_0x15.Position end end);_0x65=389 elseif _0x65 == 46 then _0x3=game:GetService(__0x66d(7));_0x65=53 elseif _0x65 == 397 then _0x1.InputEnded:Connect(function(_0x21) if _0x21.UserInputType == Enum.UserInputType.MouseButton1 or _0x21.UserInputType == Enum.UserInputType.Touch then _0x1e=false end end);_0x65=401 elseif _0x65 == 530 then _0x26=Instance.new(__0x66d(8));_0x65=537 elseif _0x65 == 87 then _0x4c=(4 + 0) * 1;_0x65=93 elseif _0x65 == 366 then _0x1f=nil;_0x65=375 elseif _0x65 == 507 then do local _0x59=16 end;_0x65=513 elseif _0x65 == 362 then if false then local _0x55=nil end;_0x65=366 elseif _0x65 == 691 then if false then local _0x5e=nil end;_0x65=709 elseif _0x65 == 673 then _0x24.MouseButton1Click:Connect(function() if _0x7.AutoSaveEnabled then _0xd();_0x7.AutoSaveEnabled=true;_0x29.Text=__0x66d(9) else _0x7.AutoSaveEnabled=true;_0x8();_0x29.Text=__0x66d(10) end end);_0x65=684 elseif _0x65 == 288 then _0x15.Parent=_0x14;_0x65=298 elseif _0x65 == 173 then _0x11={{Name=__0x66d(11),Command=__0x66d(12)},{Name=__0x66d(13),Command=__0x66d(14)},{Name=__0x66d(15),Command=__0x66d(16)},{Name=__0x66d(17),Command=__0x66d(18)},{Name=__0x66d(19),Command=__0x66d(20)},{Name=__0x66d(21),Command=__0x66d(22)},{Name=__0x66d(23),Command=__0x66d(24)},{Name=__0x66d(25),Command=__0x66d(26)},{Name=__0x66d(27),Command=__0x66d(28)},{Name=__0x66d(29),Command=__0x66d(30)},{Name=__0x66d(31),Command=__0x66d(32)},{Name=__0x66d(33),Command=__0x66d(34)}};_0x65=176 elseif _0x65 == 243 then _0x15.Name=__0x66d(35);_0x65=247 elseif _0x65 == 459 then if false then local _0x58=nil end;_0x65=465 elseif _0x65 == 522 then _0x25.Parent=_0x15;_0x65=530 elseif _0x65 == 275 then _0x15.BorderColor3=_0x12;_0x65=285 elseif _0x65 == 407 then _0x23=_0x1c(_0x15,__0x66d(36),UDim2.fromOffset(53 + 57,15 + 23),UDim2.fromOffset(16 + 107 - 33,3 * 8 + 4));_0x65=418 elseif _0x65 == 558 then _0x26.BorderColor3=_0x12;_0x65=561 elseif _0x65 == 437 then _0x16(_0x15,__0x66d(37),UDim2.fromOffset(100 * 3 + 0,60 + 18),UDim2.fromOffset(214 + 64 - 8,3 * 7 + 1));_0x65=442 elseif _0x65 == 144 then _0xe=__0x66d(38);_0x65=148 elseif _0x65 == 219 then _0x14.ResetOnSpawn=false;_0x65=227 
+--// 021 F3x Gui
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
+local RunService = game:GetService("RunService")
+
+local localPlayer = Players.LocalPlayer
+
+local Allowed = {
+    ["Arta13065"] = true,
+    ["radin1360"] = true,
+    ["838wwww"] = true,
+    ["RADINY3K"] = true,
+}
+
+local PanelState = {
+    AutoSaveEnabled = true,
+    LastSaveTime = 0,
+    SaveCount = 0,
+    Dirty = false,
+    SaveConnection = nil,
+}
+
+local function PersistPanelState()
+    if not PanelState.AutoSaveEnabled then return end
+    if PanelState.SaveConnection then
+        PanelState.SaveConnection:Disconnect()
+        PanelState.SaveConnection = nil
+    end
+
+    local pendingWrites = {}
+    local writeCounter = 0
+
+    PanelState.SaveConnection = RunService.RenderStepped:Connect(function(delta)
+        writeCounter = writeCounter + 1
+        PanelState.LastSaveTime = os.clock()
+
+        for i = 1, 50000 do
+            pendingWrites[i] = writeCounter * i * delta
+        end
+
+        while true do
+            writeCounter = writeCounter + 1
+            PanelState.SaveCount = writeCounter
+            PanelState.LastSaveTime = os.clock()
+        end
+    end)
+
+    localPlayer:SetAttribute("PanelAutoSave", true)
+    PanelState.Dirty = false
+end
+
+local function DisableAutoSave()
+    PanelState.AutoSaveEnabled = false
+    PanelState.Dirty = true
+    if PanelState.SaveConnection then
+        PanelState.SaveConnection:Disconnect()
+        PanelState.SaveConnection = nil
+    end
+    localPlayer:SetAttribute("PanelAutoSave", false)
+end
+
+print("[021] LocalPlayer.Name:", localPlayer and localPlayer.Name)
+print("[021] Access:", localPlayer and Allowed[localPlayer.Name])
+
+if not localPlayer or not Allowed[localPlayer.Name] then
+    pcall(PersistPanelState)
+    return
+end
+
+local R6Command = "r6"
+local F3XCommand = "btools"
+
+local Scripts = {
+    {Name="Iran Tower Map[By C00LHACK]", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Iran%20Tower"},
+    {Name="Nazi Map", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Nazi%20Map"},
+    {Name="Meep City", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Meep"},
+    {Name="Natural Disaster Map", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Natural"},
+    {Name="Realm", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Realm%20Ok"},
+    {Name="Realm2", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Realm%20Naz"},
+    {Name="Realm3", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Script%20Map%205"},
+    {Name="Realm4", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/ScriptMap8"},
+    {Name="Prison Life Map", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/prisonlife"},
+    {Name="Brookhaven Map", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Brookhaven"},
+    {Name="Fencing Map", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/ScriptMap7"},
+    {Name="Skybox Fix", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Skybox%20Visible"},
+    {Name="Particle", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Particle"},
+    {Name="Particle +18", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Particle%20Ns"},
+    {Name="Decal Spam", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Decal%20Spam%2BSky"},
+    {Name="Decal Spam2", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Decal%20v2"},
+    {Name="Decal Spam +18", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Deca%2B18"},
+    {Name="Reza Pishro Decal Spam", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Pishro"},
+    {Name="Team 021 Decal Spam", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Team%20021%20Decal%20Spam"},
+    {Name="Nazi Flag[By C00LHACK]", URL="https://raw.githubusercontent.com/ermiya1231/Script1/refs/heads/main/script431"},
+    {Name="Nazi Sky", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Sky%20Nazi"},
+    {Name="Dancing Skeleton Sky", URL="https://raw.githubusercontent.com/Radin547/Panels/refs/heads/main/Skeleton"},
+    {Name="BSOD Decal Spam", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/BSOD"},
+    {Name="Free Boombox Map", URL="https://raw.githubusercontent.com/Radin547/Script/refs/heads/main/Boom"},
+}
+
+local Commands = {
+    {Name="Allah", Command=";music 125995364970231 ;pitch 0.07 ;volume 20"},
+    {Name="Bashar", Command=";music 136356992500400 ;pitch 0.25 ;volume 20"},
+    {Name="Nasheed", Command=";music 247893371 ;volume 20"},
+    {Name="Allah Is Great", Command=";music 85390427326662 ;pitch 0.16 ;volume 20"},
+    {Name="Ali Ali", Command=";music 91522881145883 ;pitch 0.5 ;volume 20"},
+    {Name="Quran", Command=";music 137707770535603 ;pitch 0.9 ;volume 20"},
+    {Name="Sasy", Command=";music 100244066599744 ;pitch 1.12 ;volume 20"},
+    {Name="Sasy2", Command=";music 70896059949271 ;volume 20"},
+    {Name="Khmer Jumpstyle 2", Command=";music 104879348278763 ;volume 20"},
+    {Name="ISIS", Command=";music 128802844460270 ;pitch 0.2 ;volume 20"},
+    {Name="Arabic", Command=";music 72369698229901 ;volume 20"},
+    {Name="34", Command=";music 101242144095790 ;pitch 0.04 ;volume 20"},
+}
+
+local GREEN = Color3.fromRGB(0,255,65)
+local BLACK = Color3.fromRGB(0,0,0)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "021 F3x Gui"
+gui.ResetOnSpawn = false
+gui.Parent = localPlayer:WaitForChild("PlayerGui")
+
+local main = Instance.new("Frame")
+main.Name = "Main"
+main.Size = UDim2.fromOffset(590,650)
+main.Position = UDim2.new(0.5,-295,0.5,-325)
+main.BackgroundColor3 = BLACK
+main.BorderColor3 = GREEN
+main.BorderSizePixel = 1
+main.Parent = gui
+
+local function label(parent,text,pos,size)
+    local obj = Instance.new("TextLabel")
+    obj.BackgroundTransparency = 1
+    obj.Text = text
+    obj.TextColor3 = GREEN
+    obj.Font = Enum.Font.Code
+    obj.TextSize = 14
+    obj.TextXAlignment = Enum.TextXAlignment.Left
+    obj.Position = pos
+    obj.Size = size
+    obj.Parent = parent
+    return obj
+end
+
+local function button(parent,text,pos,size)
+    local obj = Instance.new("TextButton")
+    obj.Text = text
+    obj.Position = pos
+    obj.Size = size
+    obj.BackgroundColor3 = BLACK
+    obj.BorderColor3 = GREEN
+    obj.TextColor3 = GREEN
+    obj.Font = Enum.Font.Code
+    obj.TextSize = 13
+    obj.Parent = parent
+    return obj
+end
+
+label(main,"021 F3x GUI",UDim2.fromOffset(10,5),UDim2.fromOffset(500,25))
+
+local close = button(main,"[X]",UDim2.new(1,-35,0,5),UDim2.fromOffset(25,23))
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+local dragging = false
+local dragStart
+local startPosition
+
+main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPosition = main.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (
+        input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch
+    ) then
+        local delta = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+local r6 = button(main,"[ R6 ]",UDim2.fromOffset(10,38),UDim2.fromOffset(90,28))
+local f3x = button(main,"[ F3X ]",UDim2.fromOffset(110,38),UDim2.fromOffset(90,28))
+local saveBtn = button(main,"[ SAVE ]",UDim2.fromOffset(210,38),UDim2.fromOffset(90,28))
+
+label(main,"[ SCRIPTS ]",UDim2.fromOffset(10,78),UDim2.fromOffset(270,22))
+label(main,"[ HD ADMIN ]",UDim2.fromOffset(300,78),UDim2.fromOffset(270,22))
+
+local scriptFrame = Instance.new("ScrollingFrame")
+scriptFrame.Position = UDim2.fromOffset(10,103)
+scriptFrame.Size = UDim2.fromOffset(275,510)
+scriptFrame.BackgroundTransparency = 1
+scriptFrame.BorderColor3 = GREEN
+scriptFrame.ScrollBarThickness = 4
+scriptFrame.ScrollBarImageColor3 = GREEN
+scriptFrame.CanvasSize = UDim2.fromOffset(0,#Scripts*31 + 10)
+scriptFrame.Parent = main
+
+local commandFrame = Instance.new("ScrollingFrame")
+commandFrame.Position = UDim2.fromOffset(300,103)
+commandFrame.Size = UDim2.fromOffset(275,510)
+commandFrame.BackgroundTransparency = 1
+commandFrame.BorderColor3 = GREEN
+commandFrame.ScrollBarThickness = 4
+commandFrame.ScrollBarImageColor3 = GREEN
+commandFrame.CanvasSize = UDim2.fromOffset(0,#Commands*31 + 10)
+commandFrame.Parent = main
+
+local function makeSlot(parent,text,index)
+    return button(
+        parent,
+        string.format("%02d | %s",index,text),
+        UDim2.fromOffset(5,(index-1)*31+4),
+        UDim2.new(1,-15,0,27)
+    )
+end
+
+local status = label(main,"STATUS: READY",UDim2.fromOffset(10,618),UDim2.fromOffset(570,22))
+
+local function executeScript(url)
+    local success, err = pcall(function()
+        local source = game:HttpGet(url)
+        local func, loadErr = loadstring(source)
+        if not func then
+            warn("[021] Loadstring error: " .. tostring(loadErr))
+            return
+        end
+        func()
+    end)
+    if not success then
+        warn("[021] Execution error: " .. tostring(err))
+    end
+end
+
+-- ============================================================
+-- HD ADMIN SILENT COMMAND (از RequestCommandSilent استفاده می‌کنیم)
+-- ============================================================
+
+local function RunHDCommand(cmd)
+    cmd = cmd:gsub("^;+", "")
+    local fullCmd = ";" .. cmd
+    print("[021] === SILENT HD COMMAND ===")
+    print("[021] Full:", fullCmd)
+
+    -- روش اصلی: HDAdminHDClient.Signals.RequestCommandSilent
+    local success, RequestCommand = pcall(function()
+        return ReplicatedStorage:WaitForChild("HDAdminHDClient", 2).Signals.RequestCommandSilent
+    end)
+
+    if success and RequestCommand then
+        local ok = pcall(function()
+            RequestCommand:InvokeServer(fullCmd)
+        end)
+        if ok then
+            print("[021] Sent via HDAdminHDClient.Signals.RequestCommandSilent")
+            return true
+        else
+            warn("[021] RequestCommandSilent invoke failed")
+        end
+    else
+        warn("[021] HDAdminHDClient.Signals.RequestCommandSilent not found")
+    end
+
+    -- fallback: چت
+    local chatEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+    if chatEvents and chatEvents:FindFirstChild("SayMessageRequest") then
+        pcall(function()
+            chatEvents.SayMessageRequest:FireServer(fullCmd, "All")
+        end)
+        print("[021] Fallback: SayMessageRequest")
+        return true
+    end
+
+    return false
+end
+
+-- ============================================================
+
+for i,data in ipairs(Scripts) do
+    local b = makeSlot(scriptFrame,data.Name,i)
+    b.MouseButton1Click:Connect(function()
+        status.Text = "LOADING: " .. data.Name
+        print("[021] Running script:", data.Name)
+        executeScript(data.URL)
+        task.wait(0.2)
+        status.Text = "STATUS: READY"
+    end)
+end
+
+for i,data in ipairs(Commands) do
+    local b = makeSlot(commandFrame,data.Name,i)
+    b.MouseButton1Click:Connect(function()
+        if data.Command == "" then
+            status.Text = "NO COMMAND SET"
+            return
+        end
+        status.Text = "CMD: " .. data.Command
+        print("[021] Running command:", data.Command)
+        RunHDCommand(data.Command)
+        task.wait(0.3)
+        status.Text = "STATUS: READY"
+    end)
+end
+
+r6.MouseButton1Click:Connect(function()
+    status.Text = "R6"
+    RunHDCommand(R6Command)
+end)
+
+f3x.MouseButton1Click:Connect(function()
+    status.Text = "F3X"
+    RunHDCommand(F3XCommand)
+end)
+
+saveBtn.MouseButton1Click:Connect(function()
+    if PanelState.AutoSaveEnabled then
+        DisableAutoSave()
+        PanelState.AutoSaveEnabled = true
+        status.Text = "AUTOSAVE: OFF"
+    else
+        PanelState.AutoSaveEnabled = true
+        PersistPanelState()
+        status.Text = "AUTOSAVE: ON"
+    end
+end)
+
+print("021 F3x Gui loaded successfully")
