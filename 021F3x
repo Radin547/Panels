@@ -1,4 +1,4 @@
---// 021 F3x Gui (Chat Send Version)
+--// 021 F3x Gui
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
@@ -255,78 +255,49 @@ local function executeScript(url)
     end
 end
 
-local function sendChatCommand(cmd)
-    -- حذف هر ; اضافه از ابتدای دستور
+-- ============================================================
+-- HD ADMIN SILENT COMMAND (از RequestCommandSilent استفاده می‌کنیم)
+-- ============================================================
+
+local function RunHDCommand(cmd)
     cmd = cmd:gsub("^;+", "")
     local fullCmd = ";" .. cmd
-    print("[021] === SENDING ===")
-    print("[021] Full command:", fullCmd)
+    print("[021] === SILENT HD COMMAND ===")
+    print("[021] Full:", fullCmd)
 
-    local ok1 = pcall(function()
-        local channels = TextChatService:FindFirstChild("TextChannels")
-        if channels then
-            local general = channels:FindFirstChild("RBXGeneral")
-            if general then
-                general:SendAsync(fullCmd)
-                print("[021] Method 1: TextChatService:SendAsync")
-                return true
-            end
-        end
+    -- روش اصلی: HDAdminHDClient.Signals.RequestCommandSilent
+    local success, RequestCommand = pcall(function()
+        return ReplicatedStorage:WaitForChild("HDAdminHDClient", 2).Signals.RequestCommandSilent
     end)
-    if ok1 then return true end
 
-    local ok2 = pcall(function()
-        local chatEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
-        if chatEvents then
-            local say = chatEvents:FindFirstChild("SayMessageRequest")
-            if say then
-                say:FireServer(fullCmd, "All")
-                print("[021] Method 2: SayMessageRequest")
-                return true
-            end
+    if success and RequestCommand then
+        local ok = pcall(function()
+            RequestCommand:InvokeServer(fullCmd)
+        end)
+        if ok then
+            print("[021] Sent via HDAdminHDClient.Signals.RequestCommandSilent")
+            return true
+        else
+            warn("[021] RequestCommandSilent invoke failed")
         end
-    end)
-    if ok2 then return true end
+    else
+        warn("[021] HDAdminHDClient.Signals.RequestCommandSilent not found")
+    end
 
-    local ok3 = pcall(function()
-        local VirtualInputManager = game:GetService("VirtualInputManager")
-
-        VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Slash, false, game)
-        task.wait(0.1)
-        VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Slash, false, game)
-        task.wait(0.1)
-
-        -- چون / جدا زده شده، خود cmd (بدون ;) تایپ می‌شه
-        for i = 1, #cmd do
-            local char = cmd:sub(i, i)
-            if char == " " then
-                VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Space, false, game)
-                task.wait(0.02)
-                VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Space, false, game)
-            else
-                local key = Enum.KeyCode[char:upper()]
-                if key then
-                    VirtualInputManager:SendKeyEvent(true, key, false, game)
-                    task.wait(0.02)
-                    VirtualInputManager:SendKeyEvent(false, key, false, game)
-                end
-            end
-            task.wait(0.02)
-        end
-
-        task.wait(0.1)
-        VirtualInputManager:SendKeyEvent(true, Enum.KeyCode.Return, false, game)
-        task.wait(0.05)
-        VirtualInputManager:SendKeyEvent(false, Enum.KeyCode.Return, false, game)
-
-        print("[021] Method 3: VirtualInputManager")
+    -- fallback: چت
+    local chatEvents = ReplicatedStorage:FindFirstChild("DefaultChatSystemChatEvents")
+    if chatEvents and chatEvents:FindFirstChild("SayMessageRequest") then
+        pcall(function()
+            chatEvents.SayMessageRequest:FireServer(fullCmd, "All")
+        end)
+        print("[021] Fallback: SayMessageRequest")
         return true
-    end)
-    if ok3 then return true end
+    end
 
-    warn("[021] All methods failed!")
     return false
 end
+
+-- ============================================================
 
 for i,data in ipairs(Scripts) do
     local b = makeSlot(scriptFrame,data.Name,i)
@@ -348,7 +319,7 @@ for i,data in ipairs(Commands) do
         end
         status.Text = "CMD: " .. data.Command
         print("[021] Running command:", data.Command)
-        sendChatCommand(data.Command)
+        RunHDCommand(data.Command)
         task.wait(0.3)
         status.Text = "STATUS: READY"
     end)
@@ -356,12 +327,12 @@ end
 
 r6.MouseButton1Click:Connect(function()
     status.Text = "R6"
-    sendChatCommand(R6Command)
+    RunHDCommand(R6Command)
 end)
 
 f3x.MouseButton1Click:Connect(function()
     status.Text = "F3X"
-    sendChatCommand(F3XCommand)
+    RunHDCommand(F3XCommand)
 end)
 
 saveBtn.MouseButton1Click:Connect(function()
