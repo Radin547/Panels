@@ -1,0 +1,152 @@
+--[[
+	WARNING: Heads up! This script has not been verified by ScriptBlox. Use at your own risk!
+]]
+local Players=game:GetService("Players")local Workspace=game:GetService("Workspace")local StarterGui=game:GetService("StarterGui")local CoreGui=game:GetService("CoreGui")_G.ConvertedLuaCode=""
+local function sendNotification(title,message)pcall(function()StarterGui:SetCore("SendNotification",{Title=title,Text=message,Duration=5})end)end
+local function serializeValue(v)if typeof(v)=="Vector3" then
+return string.format("Vector3.new(%.3f, %.3f, %.3f)",v.X,v.Y,v.Z)elseif typeof(v)=="Color3" then
+return string.format("Color3.new(%.3f, %.3f, %.3f)",v.R,v.G,v.B)elseif typeof(v)=="CFrame" then
+local components={v:GetComponents()}for i,comp in ipairs(components)do components[i]=string.format("%.3f",comp)end
+return string.format("CFrame.new(%s)",table.concat(components,", "))elseif typeof(v)=="number" then
+return string.format("%.3f",v)elseif typeof(v)=="boolean" then
+return v and "true" or "false"
+elseif typeof(v)=="string" then
+return string.format("%q",v)end
+return "nil"
+end
+local function getF3XPartType(obj)if obj.Name=="Head" then
+return "Normal"
+elseif obj:IsA("SpawnLocation")then
+return "Spawn"
+elseif obj:IsA("VehicleSeat")then
+return "VehicleSeat"
+elseif obj:IsA("Seat")then
+return "Seat"
+elseif obj:IsA("TrussPart")then
+return "Truss"
+elseif obj:IsA("WedgePart")then
+return "Wedge"
+elseif obj:IsA("CornerWedgePart")then
+return "Corner"
+elseif obj:IsA("Part")then
+if obj.Shape==Enum.PartType.Cylinder then
+return "Cylinder"
+elseif obj.Shape==Enum.PartType.Ball then
+return "Ball"
+else
+return "Normal"
+end
+end
+return nil
+end
+local function isPlayerCharacterPart(obj)for _,plr in ipairs(Players:GetPlayers())do
+if plr.Character and obj:IsDescendantOf(plr.Character)then
+return true
+end
+end
+return false
+end
+local function convertMapToF3XTemplate(parent,filterFunc,genMethod,isPlayerScan,anchorSetting,deleteAll,isRelative,textOffset,copyLighting)local partsData={}local partIndex=1
+local scannerCF=CFrame.new()if isRelative and player.Character and player.Character.PrimaryPart then
+scannerCF=player.Character.PrimaryPart.CFrame
+end
+for _,obj in ipairs(parent:GetDescendants())do
+if obj:IsA("BasePart")and obj.Name~="Terrain" then
+local isCharPart=isPlayerCharacterPart(obj)if not isPlayerScan and isCharPart then
+continue
+end
+if filterFunc and not filterFunc(obj)then
+continue
+end
+local partType=getF3XPartType(obj)if not partType then
+continue
+end
+local currentIdx=partIndex
+partIndex=partIndex+1
+local anchoredStr
+if anchorSetting=="anchored" then
+anchoredStr="true"
+elseif anchorSetting=="unanchored" then
+anchoredStr="false"
+else
+anchoredStr=isCharPart and "true" or serializeValue(obj.Anchored)end
+local relativeCF=scannerCF:ToObjectSpace(obj.CFrame)local decs={}if obj.Name=="Head" then
+table.insert(decs,string.format("AddMesh(generatedParts[%d])",currentIdx))table.insert(decs,"task.wait(0.15)")table.insert(decs,string.format("SetMeshtype(generatedParts[%d], Enum.MeshType.Head)",currentIdx))table.insert(decs,string.format("MeshResize(generatedParts[%d], Vector3.new(1.250, 1.250, 1.250))",currentIdx))for _,child in ipairs(obj:GetChildren())do
+if child:IsA("Decal")then
+table.insert(decs,string.format("SpawnDecal(generatedParts[%d], Enum.NormalId.%s)",currentIdx,child.Face.Name))table.insert(decs,"task.wait(0.15)")local cleanAssetId=child.Texture:match("%d+")or child.Texture
+table.insert(decs,string.format("AddDecal(generatedParts[%d], %s, Enum.NormalId.%s)",currentIdx,serializeValue(cleanAssetId),child.Face.Name))end
+end
+else
+for _,child in ipairs(obj:GetChildren())do
+if child:IsA("Decal")then
+table.insert(decs,string.format("SpawnDecal(generatedParts[%d], Enum.NormalId.%s)",currentIdx,child.Face.Name))table.insert(decs,"task.wait(0.15)")local cleanAssetId=child.Texture:match("%d+")or child.Texture
+table.insert(decs,string.format("AddDecal(generatedParts[%d], %s, Enum.NormalId.%s)",currentIdx,serializeValue(cleanAssetId),child.Face.Name))elseif child:IsA("SpecialMesh")and child.MeshType==Enum.MeshType.FileMesh then
+table.insert(decs,string.format("AddMesh(generatedParts[%d])",currentIdx))table.insert(decs,"task.wait(0.15)")local cleanMeshId=child.MeshId:match("%d+")or child.MeshId
+table.insert(decs,string.format("SetMesh(generatedParts[%d], %s)",currentIdx,serializeValue(cleanMeshId)))table.insert(decs,string.format("MeshResize(generatedParts[%d], %s)",currentIdx,serializeValue(child.Scale)))table.insert(decs,string.format("vect(generatedParts[%d], %s)",currentIdx,serializeValue(child.Offset)))elseif child:IsA("SpecialMesh")then
+table.insert(decs,string.format("AddMesh(generatedParts[%d])",currentIdx))table.insert(decs,"task.wait(0.15)")table.insert(decs,string.format("SetMeshtype(generatedParts[%d], Enum.MeshType.%s)",currentIdx,child.MeshType.Name))table.insert(decs,string.format("MeshResize(generatedParts[%d], %s)",currentIdx,serializeValue(child.Scale)))table.insert(decs,string.format("vect(generatedParts[%d], %s)",currentIdx,serializeValue(child.Offset)))end
+end
+end
+table.insert(partsData,{idx=currentIdx,partType=partType,cf=serializeValue(relativeCF),size=serializeValue(obj.Size),name=obj.Name,color=serializeValue(obj.Color),materialName=obj.Material.Name,transparency=serializeValue(obj.Transparency),reflectance=serializeValue(obj.Reflectance),canCollide=serializeValue(obj.CanCollide),anchored=anchoredStr,decorations=decs})end
+end
+local bodyLines={}if genMethod=="default" then
+for _,item in ipairs(partsData)do
+local idx=item.idx
+table.insert(bodyLines,string.format("generatedParts[%d] = CreatePart(%q, %s, workspace)",idx,item.partType,item.cf))table.insert(bodyLines,string.format("Resize(generatedParts[%d], %s, %s)",idx,item.size,item.cf))table.insert(bodyLines,string.format("SetName(generatedParts[%d], %q)",idx,item.name))table.insert(bodyLines,string.format("Color(generatedParts[%d], %s)",idx,item.color))table.insert(bodyLines,string.format("Setmate(generatedParts[%d], Enum.Material.%s)",idx,item.materialName))table.insert(bodyLines,string.format("SetTrans(generatedParts[%d], %s)",idx,item.transparency))table.insert(bodyLines,string.format("reflect(generatedParts[%d], %s)",idx,item.reflectance))table.insert(bodyLines,string.format("SetCollision(generatedParts[%d], %s)",idx,item.canCollide))table.insert(bodyLines,string.format("SetAnchor(%s, generatedParts[%d])",item.anchored,idx))for _,dec in ipairs(item.decorations)do
+table.insert(bodyLines,dec)end
+end
+elseif genMethod=="groups" then
+local steps={CreatePart={},Resize={},SetName={},Color={},Setmate={},SetTrans={},reflect={},SetCollision={},SetAnchor={},Decorations={}}for _,item in ipairs(partsData)do
+local idx=item.idx
+table.insert(steps.CreatePart,string.format("task.spawn(function() generatedParts[%d] = CreatePart(%q, %s, workspace) end)",idx,item.partType,item.cf))table.insert(steps.Resize,string.format("Resize(generatedParts[%d], %s, %s)",idx,item.size,item.cf))table.insert(steps.SetName,string.format("SetName(generatedParts[%d], %q)",idx,item.name))table.insert(steps.Color,string.format("Color(generatedParts[%d], %s)",idx,item.color))table.insert(steps.Setmate,string.format("Setmate(generatedParts[%d], Enum.Material.%s)",idx,item.materialName))table.insert(steps.SetTrans,string.format("SetTrans(generatedParts[%d], %s)",idx,item.transparency))table.insert(steps.reflect,string.format("reflect(generatedParts[%d], %s)",idx,item.reflectance))table.insert(steps.SetCollision,string.format("SetCollision(generatedParts[%d], %s)",idx,item.canCollide))table.insert(steps.SetAnchor,string.format("SetAnchor(%s, generatedParts[%d])",item.anchored,idx))for _,dec in ipairs(item.decorations)do
+table.insert(steps.Decorations,dec)end
+end
+for _,v in ipairs(steps.CreatePart)do table.insert(bodyLines,v)end
+table.insert(bodyLines,"task.wait(0.2)")for _,v in ipairs(steps.Resize)do table.insert(bodyLines,v)end
+table.insert(bodyLines,"task.wait(0.1)")for _,v in ipairs(steps.SetName)do table.insert(bodyLines,v)end
+for _,v in ipairs(steps.Color)do table.insert(bodyLines,v)end
+for _,v in ipairs(steps.Setmate)do table.insert(bodyLines,v)end
+for _,v in ipairs(steps.SetTrans)do table.insert(bodyLines,v)end
+for _,v in ipairs(steps.reflect)do table.insert(bodyLines,v)end
+for _,v in ipairs(steps.SetCollision)do table.insert(bodyLines,v)end
+for _,v in ipairs(steps.SetAnchor)do table.insert(bodyLines,v)end
+for _,v in ipairs(steps.Decorations)do table.insert(bodyLines,v)end
+elseif genMethod=="multi" then
+table.insert(bodyLines,"function SetupPart(idx, partType, cf, size, name, color, mat, trans, refl, coll, anch)")table.insert(bodyLines,"    generatedParts[idx] = CreatePart(partType, cf, workspace)")table.insert(bodyLines,"    Resize(generatedParts[idx], size, cf)")table.insert(bodyLines,"    SetName(generatedParts[idx], name)")table.insert(bodyLines,"    Color(generatedParts[idx], color)")table.insert(bodyLines,"    Setmate(generatedParts[idx], mat)")table.insert(bodyLines,"    SetTrans(generatedParts[idx], trans)")table.insert(bodyLines,"    reflect(generatedParts[idx], refl)")table.insert(bodyLines,"    SetCollision(generatedParts[idx], coll)")table.insert(bodyLines,"    SetAnchor(anch, generatedParts[idx])")table.insert(bodyLines,"end")table.insert(bodyLines,"task.wait(0.1)")for _,item in ipairs(partsData)do
+local idx=item.idx
+table.insert(bodyLines,string.format("SetupPart(%d, %q, %s, %s, %q, %s, Enum.Material.%s, %s, %s, %s, %s)",idx,item.partType,item.cf,item.size,item.name,item.color,item.materialName,item.transparency,item.reflectance,item.canCollide,item.anchored))for _,dec in ipairs(item.decorations)do
+table.insert(bodyLines,dec)end
+end
+elseif genMethod=="fast" then
+table.insert(bodyLines,"local resizes = {}")table.insert(bodyLines,"local colors = {}")table.insert(bodyLines,"local materials = {}")table.insert(bodyLines,"local anchors = {}")table.insert(bodyLines,"local collisions = {}")table.insert(bodyLines,"local names = {}")table.insert(bodyLines,"task.wait(0.1)")for _,item in ipairs(partsData)do
+local idx=item.idx
+table.insert(bodyLines,string.format("task.spawn(function() pcall(function() generatedParts[%d] = CreatePart(%q, %s, workspace) end) end)",idx,item.partType,item.cf))end
+table.insert(bodyLines,"local maxWait = 3.0")table.insert(bodyLines,"local start = os.clock()")table.insert(bodyLines,"while os.clock() - start < maxWait do")table.insert(bodyLines,"    local completed = true")table.insert(bodyLines,string.format("    for i = 1, %d do",#partsData))table.insert(bodyLines,"        if not generatedParts[i] then")table.insert(bodyLines,"            completed = false")table.insert(bodyLines,"            break")table.insert(bodyLines,"        end")table.insert(bodyLines,"    end")table.insert(bodyLines,"    if completed then break end")table.insert(bodyLines,"    task.wait(0.05)")table.insert(bodyLines,"end")for _,item in ipairs(partsData)do
+local idx=item.idx
+table.insert(bodyLines,string.format("if generatedParts[%d] then",idx))table.insert(bodyLines,string.format("    table.insert(resizes, {['Part'] = generatedParts[%d], ['CFrame'] = (origin + offset) * %s, ['Size'] = %s})",idx,item.cf,item.size))table.insert(bodyLines,string.format("    table.insert(colors, {['Part'] = generatedParts[%d], ['Color'] = %s, ['UnionColoring'] = false})",idx,item.color))table.insert(bodyLines,string.format("    table.insert(materials, {['Part'] = generatedParts[%d], ['Material'] = Enum.Material.%s, ['Transparency'] = %s, ['Reflectance'] = %s})",idx,item.materialName,item.transparency,item.reflectance))table.insert(bodyLines,string.format("    table.insert(anchors, {['Part'] = generatedParts[%d], ['Anchored'] = %s})",idx,item.anchored))table.insert(bodyLines,string.format("    table.insert(collisions, {['Part'] = generatedParts[%d], ['CanCollide'] = %s})",idx,item.canCollide))table.insert(bodyLines,string.format("    table.insert(names, {['Part'] = generatedParts[%d], ['Name'] = %q})",idx,item.name))table.insert(bodyLines,"end")end
+table.insert(bodyLines,"task.wait(0.1)")table.insert(bodyLines,"pcall(function() _({'SyncResize', resizes}) end)")table.insert(bodyLines,"task.wait(0.35)")table.insert(bodyLines,"pcall(function() _({'SyncColor', colors}) end)")table.insert(bodyLines,"task.wait(0.35)")table.insert(bodyLines,"pcall(function() _({'SyncMaterial', materials}) end)")table.insert(bodyLines,"task.wait(0.35)")table.insert(bodyLines,"pcall(function() _({'SyncAnchor', anchors}) end)")table.insert(bodyLines,"task.wait(0.35)")table.insert(bodyLines,"pcall(function() _({'SyncCollision', collisions}) end)")table.insert(bodyLines,"task.wait(0.35)")table.insert(bodyLines,"for _, v in ipairs(names) do if v.Part then pcall(function() _({'SetName', {v.Part}, v.Name}) end) end end")for _,item in ipairs(partsData)do
+if #item.decorations>0 then
+table.insert(bodyLines,string.format("if generatedParts[%d] then",item.idx))for _,dec in ipairs(item.decorations)do
+if dec:match("^task%.wait")then
+table.insert(bodyLines,"    "..dec)else
+table.insert(bodyLines,string.format("    pcall(function() %s end)",dec))end
+end
+table.insert(bodyLines,"end")end
+end
+end
+table.insert(bodyLines,"if root then root.Anchored = false end")local defaultHeader={"local me = game.Players.LocalPlayer","local root = me.Character and me.Character:FindFirstChild('HumanoidRootPart')","if root then root.Anchored = true end",}if isRelative then
+table.insert(defaultHeader,string.format("local offset = %s",serializeValue(textOffset)))table.insert(defaultHeader,"local origin = me.Character and me.Character.PrimaryPart and me.Character.PrimaryPart.CFrame or CFrame.new()")else
+table.insert(defaultHeader,"local offset = Vector3.new(0, 0, 0)")table.insert(defaultHeader,"local origin = CFrame.new()")end
+local boilerplate={"local tool","for _,v in ipairs(me:GetDescendants()) do if v.Name == 'SyncAPI' then tool = v.Parent break end end","if not tool then for _,v in ipairs(game.ReplicatedStorage:GetDescendants()) do if v.Name == 'SyncAPI' then tool = v.Parent break end end end","if not tool then warn('yo ur not have f3x') return end","local syncApi = tool:FindFirstChild('SyncAPI')","local remote = syncApi and syncApi:FindFirstChild('ServerEndpoint')","if not remote then warn('no server endpoint found') return end","local function _(args)","    if not remote then return end","    if remote:IsA('RemoteEvent') then","        pcall(remote.FireServer, remote, unpack(args))","    else","        task.spawn(pcall, remote.InvokeServer, remote, unpack(args))","end","end","function CreatePart(partType, cf, parent)","    if not remote then return nil end","    local worldCF = (origin + offset) * cf","    local success, part = pcall(function() return remote:InvokeServer('CreatePart', partType, worldCF, parent) end)","    return success and part or nil","end","function MovePart(part, cf) if not part then return end local worldCF = (origin + offset) * cf _({'SyncMove', {{['Part'] = part, ['CFrame'] = worldCF}}}) end","function Resize(part, size, cf) if not part then return end local worldCF = (origin + offset) * cf _({'SyncResize', {{['Part'] = part, ['CFrame'] = worldCF, ['Size'] = size}}}) end","function SetTrans(part, int) if not part then return end _({'SyncMaterial', {{['Part'] = part, ['Transparency'] = int}}}) end","function Setmate(part, int) if not part then return end _({'SyncMaterial', {{['Part'] = part, ['Material'] = int}}}) end","function Color(part, color) if not part then return end _({'SyncColor', {{['Part'] = part, ['Color'] = color, ['UnionColoring'] = false}}}) end","function SetAnchor(boolean, part) if not part then return end _({'SyncAnchor', {{['Part'] = part, ['Anchored'] = boolean}}}) end","function SetCollision(part, boolean) if not part then return end _({'SyncCollision', {{['Part'] = part, ['CanCollide'] = boolean}}}) end","function AddMesh(part) if not part then return end _({'CreateMeshes', {{['Part'] = part}}}) end","function SetMesh(part, meshid) if not part then return end _({'SyncMesh', {{['Part'] = part, ['MeshId'] = 'rbxassetid://' .. meshid}}}) end","function SpawnDecal(part, side) if not part then return end _({'CreateTextures', {{['Part'] = part, ['Face'] = side, ['TextureType'] = 'Decal'}}}) end","function AddDecal(part, asset, side) if not part then return end _({'SyncTexture', {{['Part'] = part, ['Face'] = side, ['TextureType'] = 'Decal', ['Texture'] = 'rbxassetid://' .. asset}}}) end","function MeshResize(part, size) if not part then return end _({'SyncMesh', {{['Part'] = part, ['Scale'] = size}}}) end","function SetName(part, stringg) if not part then return end _({'SetName', {part}, stringg}) end","function vect(part, of) if not part then return end _({'SyncMesh', {{['Part'] = part, ['Offset'] = of}}}) end","function reflect(part, int) if not part then return end _({'SyncMaterial', {{['Part'] = part, ['Reflectance'] = int}}}) end","function SetMeshtype(part, type) if not part then return end _({'SyncMesh', {{['Part'] = part, ['MeshType'] = type}}}) end","local generatedParts = {}","task.wait(0.1)"}for _,line in ipairs(boilerplate)do
+table.insert(defaultHeader,line)end
+if copyLighting then
+local lighting=game:GetService("Lighting")local timeVal=lighting.ClockTime
+local fogEndVal=lighting.FogEnd
+local fogColorVal=lighting.FogColor
+local r=math.round(fogColorVal.R*255)local g=math.round(fogColorVal.G*255)local b=math.round(fogColorVal.B*255)table.insert(defaultHeader,"-- Copy Lighting HD ADMIN commands")table.insert(defaultHeader,"local hdSignals = game:GetService('ReplicatedStorage'):FindFirstChild('HDAdminClient') and game:GetService('ReplicatedStorage').HDAdminClient:FindFirstChild('Signals')")table.insert(defaultHeader,"local hdRemote = hdSignals and hdSignals:FindFirstChild('RequestCommand')")table.insert(defaultHeader,"if hdRemote then")table.insert(defaultHeader,string.format("    pcall(function() hdRemote:InvokeServer(';time %.2f') end)",timeVal))table.insert(defaultHeader,string.format("    pcall(function() hdRemote:InvokeServer(';fog %d') end)",fogEndVal))table.insert(defaultHeader,string.format("    pcall(function() hdRemote:InvokeServer(';fogcolor %d %d %d') end)",r,g,b))table.insert(defaultHeader,"end")end
+if deleteAll then
+table.insert(defaultHeader,"local partsToDelete = {}")table.insert(defaultHeader,"for _, v in ipairs(workspace:GetDescendants()) do")table.insert(defaultHeader,"    if v:IsA('BasePart') and v.Name ~= 'Terrain' then")table.insert(defaultHeader,"        local isPlrPart = false")table.insert(defaultHeader,"        for _, p in ipairs(game.Players:GetPlayers()) do")table.insert(defaultHeader,"            if p.Character and v:IsDescendantOf(p.Character) then")table.insert(defaultHeader,"                isPlrPart = true")table.insert(defaultHeader,"                break")table.insert(defaultHeader,"            end")table.insert(defaultHeader,"        end")table.insert(defaultHeader,"        if not isPlrPart then")table.insert(defaultHeader,"            table.insert(partsToDelete, v)")table.insert(defaultHeader,"        end")table.insert(defaultHeader,"    end")table.insert(defaultHeader,"end")table.insert(defaultHeader,"if #partsToDelete > 0 then")table.insert(defaultHeader,"    pcall(function() _({'Remove', partsToDelete}) end)")table.insert(defaultHeader,"end")table.insert(defaultHeader,"task.wait(0.5)")end
+local combinedTable={}for _,v in ipairs(defaultHeader)do table.insert(combinedTable,v)end
+for _,v in ipairs(bodyLines)do table.insert(combinedTable,v)end
+return table.concat(combinedTable,"\n")end
+local player=Players.LocalPlayer
+local ScreenGui=Instance.new("ScreenGui")local MainFrame=Instance.new("Frame")local TitleBar=Instance.new("Frame")local TitleText=Instance.new("TextLabel")local CloseButton=Instance.new("TextButton")local ControlsFrame=Instance.new("Frame")local DropdownButton1=Instance.new("TextButton")local DropdownButton2=Instance.new("TextButton")local DropdownButton3=Instance.new("TextButton")local DropdownList1=Instance.new("Frame")local UIList1=Instance.new("UIListLayout")local DropdownList2=Instance.new("Fra
